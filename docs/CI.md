@@ -128,7 +128,7 @@ class, add `-only-testing:DimitTests/ClassName` to the test command.
       -derivedDataPath build/local-resources
     plutil -lint Dimit.xcodeproj/project.pbxproj
     python3 scripts/validate-resources.py --bundle \
-      build/local-resources/Build/Products/Release/Dimiit.app
+      build/local-resources/Build/Products/Release/DimitV2.app
 
 For instrumented tests, use the same flags as the separate sanitizer jobs:
 
@@ -149,7 +149,7 @@ For static analysis and stricter concurrency diagnostics:
     xcodebuild analyze -project Dimit.xcodeproj -scheme Dimit \
       -configuration Debug -destination 'platform=macOS'
 
-For native smoke testing and packaging, quit running Dimiit v2 instances and
+For native smoke testing and packaging, quit running Dimit v2 instances and
 use a disposable graphical login session. Do not sign, notarize, or publish
 anything as part of local validation:
 

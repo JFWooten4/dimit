@@ -1,4 +1,4 @@
-// Run only in a disposable macOS login session. Dimiit restores display
+// Run only in a disposable macOS login session. Dimit v2 restores display
 // colours on launch and quit, and shares the gamma tables with Dimit.
 import AppKit
 import CoreGraphics
@@ -100,20 +100,20 @@ func checkOracle() throws {
 
 do {
     guard CommandLine.arguments.count == 3 else {
-        throw SmokeFailure("Usage: smoke-app <Dimiit.app> <diagnostic-directory>")
+        throw SmokeFailure("Usage: smoke-app <DimitV2.app> <diagnostic-directory>")
     }
     try checkOracle()
     guard CGSessionCopyCurrentDictionary() != nil else {
         print("SKIP: no macOS graphical login session; AppKit smoke test unsupported")
         exit(77)
     }
-    let displayAppIDs = ["app.dimiit.mac", "app.dimit.mac"]
+    let displayAppIDs = ["app.dimit.v2.mac", "app.dimit.mac"]
     guard displayAppIDs.allSatisfy({ NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty }) else {
-        throw SmokeFailure("An existing Dimiit or Dimit instance is running; refusing to interfere")
+        throw SmokeFailure("An existing Dimit v2 or the original Dimit instance is running; refusing to interfere")
     }
     let app = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
     let diagnostics = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
-    let executable = app.appendingPathComponent("Contents/MacOS/Dimiit")
+    let executable = app.appendingPathComponent("Contents/MacOS/DimitV2")
     try FileManager.default.createDirectory(at: diagnostics, withIntermediateDirectories: true)
     try exercise(executable, diagnostics.appendingPathComponent("appkit-quit.log"), signal: false)
     try exercise(executable, diagnostics.appendingPathComponent("sigterm.log"), signal: true)

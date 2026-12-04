@@ -69,8 +69,8 @@ class ShellScripts(unittest.TestCase):
             self.mock(name, "exit 97")
         self.mock("xcodegen", "exit 0")
         self.out = self.root / "build/release"
-        self.app = self.out / "Dimiit.app"
-        self.zip = self.out / "Dimiit-1.2.zip"
+        self.app = self.out / "DimitV2.app"
+        self.zip = self.out / "DimitV2-1.2.zip"
         self.feed = self.root / "docs/appcast.xml"
 
     def mock(self, name, body, directory=None):
@@ -188,7 +188,7 @@ esac
         ])
         stage = self.out / "dmgroot"
         self.assertEqual(os.readlink(stage / "Applications"), "/Applications")
-        self.assertTrue((stage / "Dimiit.app/Contents/Info.plist").is_file())
+        self.assertTrue((stage / "DimitV2.app/Contents/Info.plist").is_file())
 
     def test_notarize_rejects_adhoc_without_credentials(self):
         self.fixture_app()
@@ -244,7 +244,7 @@ esac
         for version, build, error in [
             ("bad", "123", "invalid release version"),
             ("1.2", "bad", "invalid build number"),
-            ("1.2", "123", "missing build/release/Dimiit-1.2.zip"),
+            ("1.2", "123", "missing build/release/DimitV2-1.2.zip"),
         ]:
             with self.subTest(version=version, build=build):
                 self.fixture_app(version, build)
@@ -265,7 +265,7 @@ esac
         self.zip.write_bytes(b"fixture archive")
         self.feed.parent.mkdir()
         self.feed.write_text("<rss><channel/></rss>", encoding="utf-8")
-        self.mock("ditto", 'test "$1" = "-x"; cp -R build/release/Dimiit.app "$4/"')
+        self.mock("ditto", 'test "$1" = "-x"; cp -R build/release/DimitV2.app "$4/"')
         bin_dir = self.out / "DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin"
         bin_dir.mkdir(parents=True)
         root = ET.Element("rss")
@@ -273,7 +273,7 @@ esac
         ET.SubElement(item, f"{{{SPARKLE}}}version").text = "202612040001"
         ET.SubElement(item, f"{{{SPARKLE}}}shortVersionString").text = "1.2"
         ET.SubElement(item, "enclosure", {
-            "url": "https://github.com/JFWooten4/dimit/releases/download/v1.2/Dimiit-1.2.zip",
+            "url": "https://github.com/JFWooten4/dimit/releases/download/v1.2/DimitV2-1.2.zip",
             "length": str(self.zip.stat().st_size),
             f"{{{SPARKLE}}}edSignature": base64.b64encode(b"x" * 64).decode() if valid_signature else "",
         })
@@ -281,7 +281,7 @@ esac
         generated.write_bytes(ET.tostring(root))
         self.env["MOCK_GENERATED"] = str(generated)
         self.mock("generate_appcast", 'for arg in "$@"; do directory="$arg"; done\ncp "$MOCK_GENERATED" "$directory/appcast.xml"', bin_dir)
-        self.mock("generate_keys", f'test "$*" = "--account dimiit -p"; echo "{PUBLIC_KEY}"', bin_dir)
+        self.mock("generate_keys", f'test "$*" = "--account dimit-v2 -p"; echo "{PUBLIC_KEY}"', bin_dir)
         self.mock("sign_update", 'test "$1" = "--verify"', bin_dir)
         return generated
 
@@ -309,7 +309,7 @@ esac
         result = self.run_script("make_appcast.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.feed.read_bytes(), generated.read_bytes())
-        self.assertTrue(self.calls()[-1].startswith("sign_update <--verify> <--account> <dimiit>"))
+        self.assertTrue(self.calls()[-1].startswith("sign_update <--verify> <--account> <dimit-v2>"))
         self.assertEqual(list(self.feed.parent.glob(".appcast.*")), [])
 
 

@@ -13,7 +13,7 @@ source scripts/lib.sh
 
 FEED=docs/appcast.xml
 RELEASES_URL=https://github.com/JFWooten4/dimit/releases
-SPARKLE_ACCOUNT=dimiit
+SPARKLE_ACCOUNT=dimit-v2
 
 require_app "$APP"
 VERSION=$(app_version "$APP")
@@ -22,7 +22,7 @@ BUILD=$(app_build "$APP")
     || { echo "invalid release version: $VERSION" >&2; exit 1; }
 [[ "$BUILD" =~ ^[0-9]+$ ]] \
     || { echo "invalid build number: $BUILD" >&2; exit 1; }
-ZIP="$OUT/Dimiit-$VERSION.zip"
+ZIP="$OUT/DimitV2-$VERSION.zip"
 [ -f "$ZIP" ] || { echo "missing $ZIP — run scripts/build.sh and scripts/notarize.sh" >&2; exit 1; }
 # Keep the signed-only gate: an ad-hoc update would fail on the user's Mac.
 is_developer_id_signed "$APP" \
@@ -48,7 +48,7 @@ BIN=$(find_tools) || { echo "Sparkle tools not found — run scripts/build.sh fi
 APP_PUBLIC_KEY=$(app_sparkle_key "$APP" 2>/dev/null || true)
 SIGNING_PUBLIC_KEY=$("$BIN/generate_keys" --account "$SPARKLE_ACCOUNT" -p)
 [[ -n "$APP_PUBLIC_KEY" && "$APP_PUBLIC_KEY" == "$SIGNING_PUBLIC_KEY" ]] \
-    || { echo "The app does not contain the Dimiit Sparkle public key; rebuild with DIMIT_SPARKLE_PUBLIC_KEY" >&2; exit 1; }
+    || { echo "The app does not contain the Dimit v2 Sparkle public key; rebuild with DIMIT_SPARKLE_PUBLIC_KEY" >&2; exit 1; }
 
 # Use the feed's filesystem so the final rename is atomic. The trap removes
 # all extracted content and archives on success, failure or interruption.
@@ -57,9 +57,9 @@ STAGE=$(mktemp -d docs/.appcast.XXXXXX)
 trap 'rm -rf "$STAGE"' EXIT
 mkdir "$STAGE/archives" "$STAGE/unpacked"
 cp "$ZIP" "$STAGE/archives/"
-STAGED_ZIP="$STAGE/archives/Dimiit-$VERSION.zip"
+STAGED_ZIP="$STAGE/archives/DimitV2-$VERSION.zip"
 ditto -x -k "$STAGED_ZIP" "$STAGE/unpacked"
-ARCHIVED_APP="$STAGE/unpacked/Dimiit.app"
+ARCHIVED_APP="$STAGE/unpacked/DimitV2.app"
 require_app "$ARCHIVED_APP"
 is_developer_id_signed "$ARCHIVED_APP" \
     || { echo "archive is not Developer-ID signed" >&2; exit 1; }
@@ -107,7 +107,7 @@ def read_items(path):
         item_version = item.findtext(sparkle + "shortVersionString") or enclosure.get(sparkle + "shortVersionString", "")
         if not re.fullmatch(r"[0-9]+", item_build) or not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", item_version):
             raise ValueError(f"{path}: missing or invalid version/build")
-        expected_url = f"{release_prefix}v{item_version}/Dimiit-{item_version}.zip"
+        expected_url = f"{release_prefix}v{item_version}/DimitV2-{item_version}.zip"
         if enclosure.get("url") != expected_url:
             raise ValueError(f"{path}: archive URL must be {expected_url}")
         signature = enclosure.get(sparkle + "edSignature", "")

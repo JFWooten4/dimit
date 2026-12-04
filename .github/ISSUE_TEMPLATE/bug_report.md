@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible problem with Dimiit v2
+about: Report a reproducible problem with Dimit v2
 title: ''
 labels: bug
 assignees: ''

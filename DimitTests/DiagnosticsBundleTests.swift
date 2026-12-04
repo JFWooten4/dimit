@@ -93,7 +93,7 @@ final class DiagnosticsBundleTests: XCTestCase {
 
         let text = DiagnosticsBundle.current(displayManager: displayManager, pwmSafeCoordinator: coordinator)
 
-        XCTAssertTrue(text.hasPrefix("Dimiit v2 diagnostics"))
+        XCTAssertTrue(text.hasPrefix("Dimit v2 diagnostics"))
         XCTAssertTrue(text.contains("Hardware: "))
         XCTAssertTrue(text.contains("Displays (\(displayManager.displays.count)):"))
         for display in displayManager.displays {

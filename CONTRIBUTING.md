@@ -1,4 +1,4 @@
-# Contributing to Dimiit v2
+# Contributing to Dimit v2
 
 Hardware testing and a fluent review of the Uzbek (Latin) and Russian strings
 are especially useful contributions. See [the tester checklist](docs/TESTING_CHECKLIST.md)
@@ -16,7 +16,7 @@ scripts/build.sh
 Bootstrap installs XcodeGen through Homebrew if it is missing. The project uses
 the Swift 6 toolchain in Swift 5 language mode. Edit `project.yml`, then run
 bootstrap again; the generated `Dimit.xcodeproj` is gitignored. Quit any running
-copy of Dimiit v2 before `scripts/build.sh` performs its launch check.
+copy of Dimit v2 before `scripts/build.sh` performs its launch check.
 
 Read [CLAUDE.md](CLAUDE.md), [the architecture](docs/ARCHITECTURE.md), and
 [the PR requirements](docs/PLAN.md#3-pr-requirements-every-cycle) before changing

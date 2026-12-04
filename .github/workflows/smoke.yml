@@ -49,7 +49,7 @@ jobs:
           xcrun swiftc scripts/smoke-app.swift -o "$diagnostics/smoke-app"
           status=0
           "$diagnostics/smoke-app" \
-            "$RUNNER_TEMP/dimit-smoke-build/Build/Products/Release/Dimiit.app" \
+            "$RUNNER_TEMP/dimit-smoke-build/Build/Products/Release/DimitV2.app" \
             "$diagnostics" > "$diagnostics/smoke.log" 2>&1 || status=$?
           cat "$diagnostics/smoke.log"
           if [ "$status" -eq 77 ]; then

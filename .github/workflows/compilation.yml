@@ -71,7 +71,7 @@ jobs:
       - name: Verify executable architecture and deployment target
         run: |
           set -euo pipefail
-          binary="$RUNNER_TEMP/dimit-build/Build/Products/$BUILD_CONFIGURATION/Dimiit.app/Contents/MacOS/Dimiit"
+          binary="$RUNNER_TEMP/dimit-build/Build/Products/$BUILD_CONFIGURATION/DimitV2.app/Contents/MacOS/DimitV2"
           test "$(lipo -archs "$binary")" = "$BUILD_ARCH"
           # Verify the actual linked binary rather than overriding the project target.
           build_info="$(xcrun vtool -show-build "$binary")"

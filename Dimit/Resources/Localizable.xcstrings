@@ -31,19 +31,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimiit v2"
+            "value": "Dimit v2"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimiit v2"
+            "value": "Dimit v2"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimiit v2"
+            "value": "Dimit v2"
           }
         }
       }
@@ -53,19 +53,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On macOS 26 an Apple bug can stop Dimiit v2 from changing your screen's colours on some Macs. Turning off automatic brightness in System Settings → Displays fixes it on many of them."
+            "value": "On macOS 26 an Apple bug can stop Dimit v2 from changing your screen's colours on some Macs. Turning off automatic brightness in System Settings → Displays fixes it on many of them."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "В macOS 26 из-за ошибки Apple Dimiit v2 на некоторых Mac не может менять цвета экрана. Отключение автояркости в Системных настройках → Дисплеи помогает на многих из них."
+            "value": "В macOS 26 из-за ошибки Apple Dimit v2 на некоторых Mac не может менять цвета экрана. Отключение автояркости в Системных настройках → Дисплеи помогает на многих из них."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "macOS 26 da Apple xatosi tufayli Dimiit v2 ba'zi Mac'larda ekran ranglarini o'zgartira olmasligi mumkin. Tizim sozlamalari → Displeylar bo'limida avtomatik yorqinlikni o'chirish ko'pchiligida yordam beradi."
+            "value": "macOS 26 da Apple xatosi tufayli Dimit v2 ba'zi Mac'larda ekran ranglarini o'zgartira olmasligi mumkin. Tizim sozlamalari → Displeylar bo'limida avtomatik yorqinlikni o'chirish ko'pchiligida yordam beradi."
           }
         }
       }
@@ -207,19 +207,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toggle Dimiit v2"
+            "value": "Toggle Dimit v2"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Включить/выключить Dimiit v2"
+            "value": "Включить/выключить Dimit v2"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dimiit v2'ni yoqish/o'chirish"
+            "value": "Dimit v2'ni yoqish/o'chirish"
           }
         }
       }
@@ -581,19 +581,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No account, no analytics, no tracking. Dimiit v2 connects to the internet only if you turn on update checks."
+            "value": "No account, no analytics, no tracking. Dimit v2 connects to the internet only if you turn on update checks."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Без аккаунта, без аналитики, без слежки. Dimiit v2 выходит в интернет, только если вы включите проверку обновлений."
+            "value": "Без аккаунта, без аналитики, без слежки. Dimit v2 выходит в интернет, только если вы включите проверку обновлений."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Akkaunt yo'q, analitika yo'q, kuzatuv yo'q. Dimiit v2 internetga faqat siz yangilanishlarni tekshirishni yoqsangiz ulanadi."
+            "value": "Akkaunt yo'q, analitika yo'q, kuzatuv yo'q. Dimit v2 internetga faqat siz yangilanishlarni tekshirishni yoqsangiz ulanadi."
           }
         }
       }
@@ -1901,19 +1901,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starts when Dimiit v2 opens in your login session. Enable Launch at Login to start at sign-in. Screen savers and sleeps up to two hours keep the timer; a longer sleep starts over on wake."
+            "value": "Starts when Dimit v2 opens in your login session. Enable Launch at Login to start at sign-in. Screen savers and sleeps up to two hours keep the timer; a longer sleep starts over on wake."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Отсчёт начинается при запуске Dimiit v2 в сеансе. Включите автозапуск при входе. Заставка и сон до двух часов сохраняют таймер; более долгий сон запускает его заново."
+            "value": "Отсчёт начинается при запуске Dimit v2 в сеансе. Включите автозапуск при входе. Заставка и сон до двух часов сохраняют таймер; более долгий сон запускает его заново."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dimiit v2 tizimga kirish seansida ishga tushganda vaqt hisobi boshlanadi. Kirishda ishga tushirishni yoqing. Ekran saqlagichi va ikki soatgacha uyqu taymerni saqlaydi; uzoqroq uyqudan uyg‘onganda qayta boshlanadi."
+            "value": "Dimit v2 tizimga kirish seansida ishga tushganda vaqt hisobi boshlanadi. Kirishda ishga tushirishni yoqing. Ekran saqlagichi va ikki soatgacha uyqu taymerni saqlaydi; uzoqroq uyqudan uyg‘onganda qayta boshlanadi."
           }
         }
       }
@@ -2055,19 +2055,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dimiit v2 changes only when you change it. Choose Sunset to sunrise to follow the sun where you are, or Fixed times to use your own hours."
+            "value": "Dimit v2 changes only when you change it. Choose Sunset to sunrise to follow the sun where you are, or Fixed times to use your own hours."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dimiit v2 меняется только когда вы сами его меняете. Выберите «От заката до рассвета», чтобы следовать за солнцем, или «Заданное время» для своего расписания."
+            "value": "Dimit v2 меняется только когда вы сами его меняете. Выберите «От заката до рассвета», чтобы следовать за солнцем, или «Заданное время» для своего расписания."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dimiit v2 faqat siz o'zgartirganda o'zgaradi. Quyosh bo'yicha ishlashi uchun \"Quyosh botishidan chiqishigacha\", o'z vaqtingiz bo'yicha ishlashi uchun \"Belgilangan vaqt\" ni tanlang."
+            "value": "Dimit v2 faqat siz o'zgartirganda o'zgaradi. Quyosh bo'yicha ishlashi uchun \"Quyosh botishidan chiqishigacha\", o'z vaqtingiz bo'yicha ishlashi uchun \"Belgilangan vaqt\" ni tanlang."
           }
         }
       }
@@ -2297,19 +2297,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How gradually Dimiit v2 moves between DAY, EVENING and NIGHT. A longer fade is less noticeable while you are working; set it to 0 to switch instantly."
+            "value": "How gradually Dimit v2 moves between DAY, EVENING and NIGHT. A longer fade is less noticeable while you are working; set it to 0 to switch instantly."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Насколько плавно Dimiit v2 переходит между режимами ДЕНЬ, ВЕЧЕР и НОЧЬ. Долгий переход меньше отвлекает во время работы; поставьте 0, чтобы переключалось сразу."
+            "value": "Насколько плавно Dimit v2 переходит между режимами ДЕНЬ, ВЕЧЕР и НОЧЬ. Долгий переход меньше отвлекает во время работы; поставьте 0, чтобы переключалось сразу."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dimiit v2 KUN, KECH va TUN o'rtasida qanchalik asta o'zgarishi. Uzunroq o'tish ishlayotganda unchalik sezilmaydi; darhol o'zgarishi uchun 0 qiling."
+            "value": "Dimit v2 KUN, KECH va TUN o'rtasida qanchalik asta o'zgarishi. Uzunroq o'tish ishlayotganda unchalik sezilmaydi; darhol o'zgarishi uchun 0 qiling."
           }
         }
       }
@@ -2429,19 +2429,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only used when exactly one external monitor is connected — with several, Dimiit v2 can't yet tell which is which and leaves them alone."
+            "value": "Only used when exactly one external monitor is connected — with several, Dimit v2 can't yet tell which is which and leaves them alone."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Используется, только когда подключён ровно один внешний монитор — при нескольких Dimiit v2 пока не может их различить и не трогает их."
+            "value": "Используется, только когда подключён ровно один внешний монитор — при нескольких Dimit v2 пока не может их различить и не трогает их."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Faqat bitta tashqi monitor ulanganida ishlatiladi — bir nechtasi bo'lsa, Dimiit v2 hali qaysi biri qaysiligini ajrata olmaydi va ularga tegmaydi."
+            "value": "Faqat bitta tashqi monitor ulanganida ishlatiladi — bir nechtasi bo'lsa, Dimit v2 hali qaysi biri qaysiligini ajrata olmaydi va ularga tegmaydi."
           }
         }
       }
@@ -2738,19 +2738,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If Dimiit v2 is running from the disk image or your Downloads folder, move it to your Applications folder and try again."
+            "value": "If Dimit v2 is running from the disk image or your Downloads folder, move it to your Applications folder and try again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Если Dimiit v2 запущен из образа диска или папки «Загрузки», переместите его в папку «Программы» и попробуйте снова."
+            "value": "Если Dimit v2 запущен из образа диска или папки «Загрузки», переместите его в папку «Программы» и попробуйте снова."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Agar Dimiit v2 disk tasviridan yoki Yuklamalar papkasidan ishlayotgan bo'lsa, uni Dasturlar papkasiga ko'chiring va qayta urinib ko'ring."
+            "value": "Agar Dimit v2 disk tasviridan yoki Yuklamalar papkasidan ishlayotgan bo'lsa, uni Dasturlar papkasiga ko'chiring va qayta urinib ko'ring."
           }
         }
       }

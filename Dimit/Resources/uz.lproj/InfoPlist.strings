@@ -2,5 +2,5 @@
    already in Localizable.xcstrings — for consistency with the in-app string.
    Translated directly (not machine-translated); a native speaker should
    still sanity-check before 1.0, same as any other uz copy in this repo. */
-"NSLocationUsageDescription" = "Dimiit v2 joylashuvingizdan faqat \"Quyosh botishidan chiqishigacha\" jadvali uchun bugungi quyosh chiqishi va botishi vaqtini hisoblash uchun foydalanadi. Hech narsa hech qayerga yuborilmaydi.";
-"NSLocationWhenInUseUsageDescription" = "Dimiit v2 joylashuvingizdan faqat \"Quyosh botishidan chiqishigacha\" jadvali uchun bugungi quyosh chiqishi va botishi vaqtini hisoblash uchun foydalanadi. Hech narsa hech qayerga yuborilmaydi.";
+"NSLocationUsageDescription" = "Dimit v2 joylashuvingizdan faqat \"Quyosh botishidan chiqishigacha\" jadvali uchun bugungi quyosh chiqishi va botishi vaqtini hisoblash uchun foydalanadi. Hech narsa hech qayerga yuborilmaydi.";
+"NSLocationWhenInUseUsageDescription" = "Dimit v2 joylashuvingizdan faqat \"Quyosh botishidan chiqishigacha\" jadvali uchun bugungi quyosh chiqishi va botishi vaqtini hisoblash uchun foydalanadi. Hech narsa hech qayerga yuborilmaydi.";

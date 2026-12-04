@@ -1,7 +1,7 @@
 import os
 
 /// One `os.Logger` per subsystem area. `log show --predicate 'subsystem ==
-/// "app.dimiit.mac"'` finds everything; category narrows it down.
+/// "app.dimit.v2.mac"'` finds everything; category narrows it down.
 ///
 /// CLAUDE.md §4.2: log nothing that identifies anyone — failures, never
 /// payloads. There is nothing sensitive to leak here by design (no account,

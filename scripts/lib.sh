@@ -5,7 +5,7 @@
 # latter, so bumping project.yml between steps can't mislabel an artifact
 # (C6 review).
 OUT=build/release
-APP="$OUT/Dimiit.app"
+APP="$OUT/DimitV2.app"
 
 app_version() { /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$1/Contents/Info.plist"; }
 app_build()   { /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$1/Contents/Info.plist"; }

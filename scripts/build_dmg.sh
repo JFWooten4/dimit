@@ -1,6 +1,6 @@
 #!/bin/bash
-# Packages a Dimiit.app (default: build/release/Dimiit.app) into
-# <same directory>/Dimiit-<version>.dmg with a designed Finder window.
+# Packages a DimitV2.app (default: build/release/DimitV2.app) into
+# <same directory>/DimitV2-<version>.dmg with a designed Finder window.
 #
 # The artwork is rendered by scripts/render_dmg_background.swift using only
 # macOS AppKit. Finder then persists the layout into the image's .DS_Store,
@@ -14,16 +14,16 @@ SRC_APP=${1:-$APP}
 require_app "$SRC_APP"
 VERSION=$(app_version "$SRC_APP")
 DIR=$(dirname "$SRC_APP")
-DMG="$DIR/Dimiit-$VERSION.dmg"
-RW_DMG="$DIR/Dimiit-$VERSION-rw.dmg"
+DMG="$DIR/DimitV2-$VERSION.dmg"
+RW_DMG="$DIR/DimitV2-$VERSION-rw.dmg"
 STAGE="$DIR/dmgroot"
 ARTWORK_RENDERER="scripts/render_dmg_background.swift"
-VOLUME="Dimiit v2"
+VOLUME="Dimit v2"
 
 [ -f "$ARTWORK_RENDERER" ] || { echo "ERROR: DMG artwork renderer missing: $ARTWORK_RENDERER" >&2; exit 1; }
 rm -rf "$STAGE" "$DMG" "$RW_DMG"
 mkdir -p "$STAGE/.background"
-cp -R "$SRC_APP" "$STAGE/Dimiit.app"
+cp -R "$SRC_APP" "$STAGE/DimitV2.app"
 ln -s /Applications "$STAGE/Applications"
 swift "$ARTWORK_RENDERER" "$STAGE/.background/dmg-background.png"
 
@@ -57,7 +57,7 @@ tell application "Finder"
         set text size of viewOptions to 13
         set background picture of viewOptions to file ".background:dmg-background.png"
 
-        set position of item "Dimiit.app" to {175, 225}
+        set position of item "DimitV2.app" to {175, 225}
         set position of item "Applications" to {485, 225}
 
         update without registering applications
@@ -81,13 +81,13 @@ trap 'hdiutil detach "$(sed -n "s|.*<string>\\(/Volumes/[^<]*\\)</string>.*|\\1|
 MOUNT=$(python3 -c 'import plistlib,sys; d=plistlib.loads(sys.stdin.buffer.read()); print(next(e["mount-point"] for e in d["system-entities"] if "mount-point" in e))' <<<"$ATTACH")
 [ -n "$MOUNT" ] || { echo "ERROR: could not mount $DMG" >&2; exit 1; }
 
-[ -d "$MOUNT/Dimiit.app" ] || { echo "ERROR: Dimiit.app missing from the image" >&2; exit 1; }
+[ -d "$MOUNT/DimitV2.app" ] || { echo "ERROR: DimitV2.app missing from the image" >&2; exit 1; }
 [ -L "$MOUNT/Applications" ] || { echo "ERROR: Applications link missing from the image" >&2; exit 1; }
 [ -f "$MOUNT/.background/dmg-background.png" ] || { echo "ERROR: DMG artwork missing from the image" >&2; exit 1; }
 [ -f "$MOUNT/.DS_Store" ] || { echo "ERROR: Finder layout missing from the image" >&2; exit 1; }
-if ! codesign --verify --deep --strict "$MOUNT/Dimiit.app"; then
+if ! codesign --verify --deep --strict "$MOUNT/DimitV2.app"; then
     echo "ERROR: signature broken inside the image" >&2; exit 1
 fi
 
-echo "image contents: Dimiit.app ($VERSION, $(app_build "$MOUNT/Dimiit.app")) + Applications link + designed Finder layout, signature intact"
+echo "image contents: DimitV2.app ($VERSION, $(app_build "$MOUNT/DimitV2.app")) + Applications link + designed Finder layout, signature intact"
 echo "built: $DMG ($(du -h "$DMG" | cut -f1))"

@@ -1,15 +1,15 @@
-# Releasing Dimiit v2
+# Releasing Dimit v2
 
-Dimiit v2 is free and open source under the MIT licence. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/JFWooten4/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
+Dimit v2 is free and open source under the MIT licence. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/JFWooten4/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
 
 ## 0. One-time setup
 
 ### Signing
 
 1. Install the **Developer ID Application** certificate in the login Keychain (Xcode → Settings → Accounts → Manage Certificates). Check with `security find-identity -v -p codesigning`.
-2. Store notarization credentials once: `xcrun notarytool store-credentials Dimiit --apple-id <email> --team-id <TEAMID> --password <app-specific-password>`. Keep these credentials out of the repository.
+2. Store notarization credentials once: `xcrun notarytool store-credentials DimitV2 --apple-id <email> --team-id <TEAMID> --password <app-specific-password>`. Keep these credentials out of the repository.
 3. Set `DIMIT_SIGN_IDENTITY="Developer ID Application: <name> (<TEAMID>)"` and `DIMIT_TEAM_ID=<TEAMID>` in the release shell. The Developer ID does not go into `project.yml`.
-4. For the first signed update, use Sparkle’s `generate_keys --account dimiit` to create the fork’s signing identity. Keep the private key in the login Keychain and pass the public half from `generate_keys --account dimiit -p` as `DIMIT_SPARKLE_PUBLIC_KEY` when running `scripts/build.sh`. The scripts use that same account for each release. Builds without a public key leave update checks off.
+4. For the first signed update, use Sparkle’s `generate_keys --account dimit-v2` to create the fork’s signing identity. Keep the private key in the login Keychain and pass the public half from `generate_keys --account dimit-v2 -p` as `DIMIT_SPARKLE_PUBLIC_KEY` when running `scripts/build.sh`. The scripts use that same account for each release. Builds without a public key leave update checks off.
 
 Developer ID signing and Sparkle archive signing are separate checks. Keep the established signing identities across releases; investigate Sparkle's supported key-rotation process before changing either one.
 
@@ -42,7 +42,7 @@ scripts/notarize.sh
 git tag -a vX.Y -m "vX.Y"
 git push origin vX.Y
 gh release create vX.Y \
-  build/release/Dimiit-X.Y.dmg build/release/Dimiit-X.Y.zip \
+  build/release/DimitV2-X.Y.dmg build/release/DimitV2-X.Y.zip \
   --verify-tag --title "vX.Y" --notes-file /path/to/release-notes.md
 # 5. Confirm both uploaded assets are publicly downloadable and match the
 #    local files. Only then generate the feed from this exact build.
@@ -54,7 +54,7 @@ git diff -- docs/appcast.xml
 
 The app is stapled before packaging so a copy dragged out of the DMG can first-launch offline with the ticket on the app itself. The Sparkle zip contains that same stapled app.
 
-Both assets use version-specific release URLs, for example `https://github.com/JFWooten4/dimit/releases/download/vX.Y/Dimiit-X.Y.zip`. Treat published tags and assets as immutable: do not use a `latest/download` URL in the feed, replace an asset under an existing tag, or remove an asset still referenced by the feed. To correct a release, build a new version with a larger build number.
+Both assets use version-specific release URLs, for example `https://github.com/JFWooten4/dimit/releases/download/vX.Y/DimitV2-X.Y.zip`. Treat published tags and assets as immutable: do not use a `latest/download` URL in the feed, replace an asset under an existing tag, or remove an asset still referenced by the feed. To correct a release, build a new version with a larger build number.
 
 `make_appcast.sh` stages only the current zip and a copy of the feed. It refuses ad-hoc builds, verifies both app signatures, compares the archived app's files with the current build, checks the generated archive URL, version, build number, length and EdDSA signature, and verifies that signature with Sparkle's tool. Sparkle retains up to five entries per compatibility branch without needing old local archives. Existing enclosures must keep their version-specific URLs and signing metadata. Generation or validation failure leaves `docs/appcast.xml` intact; temporary archives are cleaned up. The script runs locally and cannot confirm that GitHub assets or Pages are reachable: the upload checks above remain release gates.
 
@@ -65,7 +65,7 @@ After Pages deploys, confirm the feed URL serves the new item and its enclosure 
 Check the **built artifact**, not only an Xcode run:
 
 - [ ] `scripts/build.sh` reports both `x86_64` and `arm64`, the intended version/build, `entitlements: none`, `hardened runtime: on`, and a successful launch check.
-- [ ] The notarized DMG from a fresh GitHub Release download opens on another Mac using the README's install instructions. Both DMG and Sparkle zip match the local files; record their SHA-256 checksums with `shasum -a 256 build/release/Dimiit-X.Y.dmg build/release/Dimiit-X.Y.zip`.
+- [ ] The notarized DMG from a fresh GitHub Release download opens on another Mac using the README's install instructions. Both DMG and Sparkle zip match the local files; record their SHA-256 checksums with `shasum -a 256 build/release/DimitV2-X.Y.dmg build/release/DimitV2-X.Y.zip`.
 - [ ] OFF, quit, `kill -9` + relaunch, sleep/wake and unplug/replug leave the display normal, with rows for this version in `docs/QA.md`.
 - [ ] At least one Mac on a stable macOS release tested, in addition to the development beta.
 - [ ] No open report of a display left unusable. Experimental DDC stays off by default.
@@ -81,17 +81,17 @@ Without `DIMIT_SIGN_IDENTITY`, `build.sh` produces an ad-hoc signed app. Skip `n
 
 For an un-notarized beta, include these instructions in its release notes and keep the README in sync:
 
-> After dragging Dimiit v2 to Applications, open Terminal and run:
-> `xattr -dr com.apple.quarantine /Applications/Dimiit.app`
-> Then open Dimiit v2 normally. This beta is not notarized. Remove quarantine only from the Dimiit v2 copy you downloaded from this repository and trust.
+> After dragging Dimit v2 to Applications, open Terminal and run:
+> `xattr -dr com.apple.quarantine /Applications/DimitV2.app`
+> Then open Dimit v2 normally. This beta is not notarized. Remove quarantine only from the Dimit v2 copy you downloaded from this repository and trust.
 
 ## 4. What lands where
 
 | Artifact | Made by | Destination |
 |---|---|---|
-| `build/release/Dimiit.app` | `build.sh`, stapled in place by `notarize.sh` | Source for the two archives below |
-| `build/release/Dimiit-X.Y.dmg` | `notarize.sh` via `build_dmg.sh`; `build_dmg.sh` alone for ad-hoc betas | GitHub Release asset; prerelease for ad-hoc betas |
-| `build/release/Dimiit-X.Y.zip` | `build.sh`, replaced by `notarize.sh` with the stapled app | GitHub Release asset for Sparkle |
+| `build/release/DimitV2.app` | `build.sh`, stapled in place by `notarize.sh` | Source for the two archives below |
+| `build/release/DimitV2-X.Y.dmg` | `notarize.sh` via `build_dmg.sh`; `build_dmg.sh` alone for ad-hoc betas | GitHub Release asset; prerelease for ad-hoc betas |
+| `build/release/DimitV2-X.Y.zip` | `build.sh`, replaced by `notarize.sh` with the stapled app | GitHub Release asset for Sparkle |
 | `docs/appcast.xml` | `make_appcast.sh` after both assets are uploaded | Tracked on `main`, served by GitHub Pages |
 | `docs/.nojekyll` | Checked in once | Keeps Pages serving the documentation directory directly |
 

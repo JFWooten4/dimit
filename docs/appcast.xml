@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>
-        <title>Dimiit v2 Updates</title>
+        <title>Dimit v2 Updates</title>
         <link>https://github.com/JFWooten4/dimit/releases</link>
-        <description>Signed updates for Dimit.</description>
+        <description>Signed updates for Dimit v2.</description>
         <language>en</language>
     </channel>
 </rss>

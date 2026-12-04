@@ -289,7 +289,7 @@ def check_appcast(path):
             raise ValueError("duplicate Sparkle build or release version")
         builds.add(int(build))
         versions.add(version)
-        expected = f"{RELEASES}/download/v{version}/Dimiit-{version}.zip"
+        expected = f"{RELEASES}/download/v{version}/DimitV2-{version}.zip"
         if enclosure.get("url") != expected:
             raise ValueError(f"expected immutable archive URL: {expected}")
         length = enclosure.get("length", "")

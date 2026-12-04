@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Dimiit v2</string>
+	<string>Dimit v2</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Dimiit</string>
+	<string>DimitV2</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -38,9 +38,9 @@
 	     text here, uz/ru in Resources/{uz,ru}.lproj/InfoPlist.strings — Info.plist
 	     values aren't part of the String Catalog mechanism. -->
 	<key>NSLocationUsageDescription</key>
-	<string>Dimiit v2 uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
+	<string>Dimit v2 uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Dimiit v2 uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
+	<string>Dimit v2 uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
 	<!-- Sparkle (C7, ARCHITECTURE.md §4). SUEnableAutomaticChecks is NO so
 	     Sparkle never shows its own "check automatically?" prompt and never
 	     schedules a check on its own: UpdateController.swift sets

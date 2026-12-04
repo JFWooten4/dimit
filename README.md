@@ -1,6 +1,6 @@
 <img src="docs/images/icon.png" width="96" alt="">
 
-# Dimiit v2
+# Dimit v2
 
 [![XCTest](https://github.com/JFWooten4/dimit/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/ci.yml)
 [![Compilation](https://github.com/JFWooten4/dimit/actions/workflows/compilation.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/compilation.yml)
@@ -11,33 +11,33 @@
 
 See [CI and local checks](docs/CI.md) for all workflows, reports, and reproduction commands.
 
-**Free and open source under the MIT licence.** Dimiit v2 is a native macOS menu-bar
+**Free and open source under the MIT licence.** Dimit v2 is a native macOS menu-bar
 app that warms your screen down to pure red, dims it in software, and offers a
 PWM-Safe mode that holds supported backlights at 100%. Two sliders, three
 presets, one ON/OFF button. English, Uzbek (Latin), and Russian.
 
-Dimiit v2 is a fork of Azizullo Temirov’s original [Dimit](https://github.com/azakapro/dimit).
+Dimit v2 is a fork of Azizullo Temirov’s original [Dimit](https://github.com/azakapro/dimit).
 
 [Download the original Dimit](https://azakapro.github.io/dimit/) or
-[build Dimiit v2 from source](#how-to-build). Every feature is free: no accounts,
+[build Dimit v2 from source](#how-to-build). Every feature is free: no accounts,
 licence keys, activation, or telemetry.
 
 - **Warmth from 6500K to “0K”.** The display's gamma tables produce the tint;
   “0K” is a name for pure red, not a physical temperature.
 - **Software brightness down to 10%**, with settings applied across connected displays.
 - **PWM-Safe mode** pins a supported hardware backlight at 100% and uses software
-  dimming. Whether that eliminates pulsing depends on the panel; Dimiit v2 does not
+  dimming. Whether that eliminates pulsing depends on the panel; Dimit v2 does not
   measure flicker. Third-party DDC/CI control is experimental and off by default.
 - **Sunset/sunrise or fixed-time schedules**, calculated locally from a bundled
   city list or an optional device location, plus presets and global shortcuts.
 - **Bell-curve schedule** with wake-up, peak and bedtime controls: ease from a
   chosen low brightness to a daytime peak, then gradually dim again for the night.
 - **Login-based timing** for bell-curve and fixed schedules: start a single cycle
-  when Dimiit v2 launches in your macOS login session, including through screen
+  when Dimit v2 launches in your macOS login session, including through screen
   savers and sleeps of two hours or less. Sleeping longer than two hours starts
   a new cycle upon wake; logging out or restarting also starts a new session.
   Enable **Launch at Login** to start the timer at login rather than first
-  opening Dimiit v2 manually. The final phase holds until the next cycle.
+  opening Dimit v2 manually. The final phase holds until the next cycle.
 - **Restore Colours** is available from the menu. OFF, quit, signal handlers,
   and launch restore the gamma tables; restoration on relaunch also handles a
   force-killed process.
@@ -54,8 +54,8 @@ universal. This is the deployment target, not a claim that every version has
 been tested. See the systems and limitations below.
 
 For a ready-to-install download, use the [original Dimit website](https://azakapro.github.io/dimit/)
-and follow its installation instructions. To install the fork, [build Dimiit v2](#how-to-build)
-and move the resulting **Dimiit.app** into **Applications**. See the
+and follow its installation instructions. To install the fork, [build Dimit v2](#how-to-build)
+and move the resulting **DimitV2.app** into **Applications**. See the
 [release guide](docs/RELEASE.md) for signing and packaging.
 
 ## Tested systems
@@ -80,7 +80,7 @@ macOS 13 and 14, Intel hardware, and other display combinations still need repor
   are in [CLAUDE.md §3.3](CLAUDE.md#33-gamma-tables-gammacontrollerswift) and
   [QA](docs/QA.md). Turning off automatic brightness in System Settings → Displays
   helps on many of them. Every Mac we have been able to test on works, so this is
-  Apple's evidence rather than ours. Dimiit v2 has no tint fallback: where the bug does
+  Apple's evidence rather than ours. Dimit v2 has no tint fallback: where the bug does
   hit, dimming and PWM-Safe still work but colours do not change, and **pinning the
   backlight without working gamma dimming makes the screen brighter**.
 - **Capture with other recorders.** Screenshots, QuickTime recordings and Zoom shares
@@ -110,9 +110,9 @@ xcodebuild test -project Dimit.xcodeproj -scheme Dimit -destination 'platform=ma
 scripts/build.sh
 ```
 
-Quit any running copy of Dimiit v2 or the original Dimit before the last command: it builds a universal release
+Quit any running copy of Dimit v2 or the original Dimit before the last command: it builds a universal release
 app and verifies that the artifact launches and exits cleanly. The result is
-`build/release/Dimiit.app`; `scripts/build_dmg.sh` packages an ad-hoc beta DMG.
+`build/release/DimitV2.app`; `scripts/build_dmg.sh` packages an ad-hoc beta DMG.
 For local debugging, open `Dimit.xcodeproj` and run the Dimit scheme.
 
 `Dimit.xcodeproj` is generated and gitignored: edit `project.yml`, then re-run
