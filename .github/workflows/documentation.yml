@@ -1,0 +1,85 @@
+name: "📚"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 8 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  markdown:
+    name: Markdown
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: npx --yes markdownlint-cli2@0.17.2
+
+  spelling:
+    name: Spelling
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m pip install codespell==2.4.1
+      - name: Report existing spelling findings
+        shell: bash
+        run: |
+          git ls-files -z -- '*.md' '*.markdown' | xargs -0 -r codespell --quiet-level=2 || {
+            result=$?
+            # xargs returns 123 when codespell reports misspellings.
+            if [ "$result" -ne 123 ]; then exit "$result"; fi
+            echo "::notice::Existing spelling findings are advisory; added lines are checked below."
+          }
+      - name: Check new Markdown text
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          base="${PR_BASE:-$PUSH_BASE}"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "::error::Cannot resolve the documentation comparison base."
+            exit 1
+          fi
+          git diff --unified=0 "$base...HEAD" -- '*.md' '*.markdown' |
+            sed -n '/^+++ /d; s/^+//p' > "$RUNNER_TEMP/docs-added.md"
+          codespell "$RUNNER_TEMP/docs-added.md"
+
+  links:
+    name: Links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install markdown-it-py==3.0.0 PyYAML==6.0.2
+      - run: python3 scripts/validate-docs.py --self-test
+      - run: python3 scripts/validate-docs.py --links
+      - name: Check public external destinations
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: python3 scripts/validate-docs.py --external
+
+  consistency:
+    name: Consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install markdown-it-py==3.0.0 PyYAML==6.0.2
+      - run: python3 scripts/validate-docs.py --consistency

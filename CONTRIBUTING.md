@@ -30,4 +30,6 @@ Provide English and flag unreviewed uz/ru with `state: needs_review`; only mark
 them `translated` after a fluent review. Do not silently machine-translate.
 Do not add dependencies, network calls, or permission prompts without discussion.
 
+For documentation changes, run the [documentation checks](docs/DOCUMENTATION.md).
+
 Contributions are made under the project's [MIT licence](LICENSE).
