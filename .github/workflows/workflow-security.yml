@@ -2,7 +2,7 @@ name: "🔒"
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: workflow-security-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,3 +39,5 @@ jobs:
         run: |
           /usr/bin/python3 scripts/test-workflow-security.py
           /usr/bin/python3 scripts/workflow-security.py
+          /usr/bin/python3 scripts/test-ci-policy.py
+          /usr/bin/python3 scripts/ci-policy.py

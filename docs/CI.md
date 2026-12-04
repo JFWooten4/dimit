@@ -164,6 +164,20 @@ image. See [hardware QA](QA.md) for physical display checks that automation
 cannot establish. Review the workflow definitions for exact toolchain
 versions, runner-specific settings, artifact names, and newly added checks.
 
+## Execution policy
+
+Automatic CI runs on pull requests targeting main and pushes to main. Open a
+draft pull request for checks before review; use manual dispatch for a
+standalone branch. This avoids duplicate feature-branch push and pull-request
+runs. Scheduled and repository dispatch events remain where already supported.
+Concurrency groups use the workflow file name, event, and ref, so unrelated
+workflows cannot cancel one another even when they share a display name.
+
+Compilation, instrumented tests, coverage shards, packaging, and lifecycle
+checks retain their distinct coverage. The workflow security job enforces
+the trigger and concurrency policy. Queued or cancelled native jobs are not
+passing results.
+
 ## Hardware verification matrix
 
 | Area | Automated evidence | Manual evidence still needed |
