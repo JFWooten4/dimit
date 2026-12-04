@@ -69,4 +69,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Exercise build and release scripts without signing credentials
-        run: python3 -m unittest discover -s tests -p 'test-shell-scripts.py' -v
+        run: python3 tests/test-shell-scripts.py -v
