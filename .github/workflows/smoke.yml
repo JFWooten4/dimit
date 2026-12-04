@@ -1,0 +1,71 @@
+name: Application smoke tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Dimit / application smoke
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Generate project
+        run: |
+          mkdir -p "$RUNNER_TEMP/dimit-smoke"
+          xcodebuild -version
+          bash scripts/bootstrap.sh
+
+      - name: Build native ad-hoc Release app
+        shell: bash
+        run: |
+          xcodebuild build -project Dimit.xcodeproj -scheme Dimit \
+            -configuration Release -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/dimit-smoke-build" \
+            ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO \
+            2>&1 | tee "$RUNNER_TEMP/dimit-smoke/build.log"
+
+      - name: Verify launch and graceful exit
+        shell: bash
+        run: |
+          diagnostics="$RUNNER_TEMP/dimit-smoke"
+          xcrun swiftc scripts/smoke-app.swift -o "$diagnostics/smoke-app"
+          status=0
+          "$diagnostics/smoke-app" \
+            "$RUNNER_TEMP/dimit-smoke-build/Build/Products/Release/Dimit.app" \
+            "$diagnostics" > "$diagnostics/smoke.log" 2>&1 || status=$?
+          cat "$diagnostics/smoke.log"
+          if [ "$status" -eq 77 ]; then
+            echo '::notice::AppKit smoke tests skipped: graphical login session unavailable'
+            echo 'AppKit smoke tests skipped: no graphical login session.' >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          else
+            echo 'AppKit launch, normal quit, and SIGTERM passed.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload smoke diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dimit-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dimit-smoke/*.log
+          if-no-files-found: warn
+          retention-days: 14
