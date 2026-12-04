@@ -42,7 +42,8 @@ jobs:
               "Solar": "CityListTests SolarCalculatorTests",
               "Display": "ApplierTests DDCTests DisplayCoordinatorTests DisplaySafetyRegressionTests",
               "PWM": "PWMCallbackTests PWMRateLimitTests PWMSafeCoordinatorTests",
-              "Rendering": "DisplayMathRegressionTests GammaMathTests LayoutRenderTests RendererTests WarmthCurveTests",
+              "Rendering": "DisplayMathRegressionTests GammaMathTests RendererTests WarmthCurveTests",
+              "Accessibility": "LayoutRenderTests",
               "Utilities": "DiagnosticsBundleTests UpdateControllerTests ValueFormattingTests",
           }
           assigned = collections.Counter(
