@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Dimit</string>
+	<string>Dimiit v2</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Dimit</string>
+	<string>Dimiit</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -26,7 +26,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Dimit</string>
+	<string>© 2026 Azizullo Temirov</string>
 	<!-- No sandbox, no special entitlements: CLAUDE.md §1.5 forbids Accessibility/
 	     Screen Recording/admin. We are not an App Store app. -->
 	<key>NSPrincipalClass</key>
@@ -38,9 +38,9 @@
 	     text here, uz/ru in Resources/{uz,ru}.lproj/InfoPlist.strings — Info.plist
 	     values aren't part of the String Catalog mechanism. -->
 	<key>NSLocationUsageDescription</key>
-	<string>Dimit uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
+	<string>Dimiit v2 uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Dimit uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
+	<string>Dimiit v2 uses your location only to compute today's sunrise and sunset time for the Sunset→Sunrise schedule. Nothing is sent anywhere.</string>
 	<!-- Sparkle (C7, ARCHITECTURE.md §4). SUEnableAutomaticChecks is NO so
 	     Sparkle never shows its own "check automatically?" prompt and never
 	     schedules a check on its own: UpdateController.swift sets
@@ -49,11 +49,11 @@
 	     public EdDSA key's private half lives in the maintainer's login
 	     Keychain and is never committed (scripts/make_appcast.sh). -->
 	<key>SUFeedURL</key>
-	<string>https://azakapro.github.io/dimit/appcast.xml</string>
+	<string>https://jfwooten4.github.io/dimit/appcast.xml</string>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
 	<key>SUPublicEDKey</key>
-	<string>cav7+wp1pUffwzeR1+TvwDdc3NIaEB34GR71ZF3QCd4=</string>
+	<string>$(DIMIT_SPARKLE_PUBLIC_KEY)</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

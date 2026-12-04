@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
+PUBLIC_KEY = base64.b64encode(b"p" * 32).decode()
 
 
 class ShellScripts(unittest.TestCase):
@@ -68,8 +69,8 @@ class ShellScripts(unittest.TestCase):
             self.mock(name, "exit 97")
         self.mock("xcodegen", "exit 0")
         self.out = self.root / "build/release"
-        self.app = self.out / "Dimit.app"
-        self.zip = self.out / "Dimit-1.2.zip"
+        self.app = self.out / "Dimiit.app"
+        self.zip = self.out / "Dimiit-1.2.zip"
         self.feed = self.root / "docs/appcast.xml"
 
     def mock(self, name, body, directory=None):
@@ -107,6 +108,7 @@ class ShellScripts(unittest.TestCase):
         (contents / "Info.plist").write_bytes(plistlib.dumps({
             "CFBundleShortVersionString": version,
             "CFBundleVersion": build,
+            "SUPublicEDKey": PUBLIC_KEY,
         }))
 
     def signature(self, developer=True, runtime=True, entitlements=False):
@@ -186,7 +188,7 @@ esac
         ])
         stage = self.out / "dmgroot"
         self.assertEqual(os.readlink(stage / "Applications"), "/Applications")
-        self.assertTrue((stage / "Dimit.app/Contents/Info.plist").is_file())
+        self.assertTrue((stage / "Dimiit.app/Contents/Info.plist").is_file())
 
     def test_notarize_rejects_adhoc_without_credentials(self):
         self.fixture_app()
@@ -242,7 +244,7 @@ esac
         for version, build, error in [
             ("bad", "123", "invalid release version"),
             ("1.2", "bad", "invalid build number"),
-            ("1.2", "123", "missing build/release/Dimit-1.2.zip"),
+            ("1.2", "123", "missing build/release/Dimiit-1.2.zip"),
         ]:
             with self.subTest(version=version, build=build):
                 self.fixture_app(version, build)
@@ -263,7 +265,7 @@ esac
         self.zip.write_bytes(b"fixture archive")
         self.feed.parent.mkdir()
         self.feed.write_text("<rss><channel/></rss>", encoding="utf-8")
-        self.mock("ditto", 'test "$1" = "-x"; cp -R build/release/Dimit.app "$4/"')
+        self.mock("ditto", 'test "$1" = "-x"; cp -R build/release/Dimiit.app "$4/"')
         bin_dir = self.out / "DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin"
         bin_dir.mkdir(parents=True)
         root = ET.Element("rss")
@@ -271,7 +273,7 @@ esac
         ET.SubElement(item, f"{{{SPARKLE}}}version").text = "202612040001"
         ET.SubElement(item, f"{{{SPARKLE}}}shortVersionString").text = "1.2"
         ET.SubElement(item, "enclosure", {
-            "url": "https://github.com/azakapro/dimit/releases/download/v1.2/Dimit-1.2.zip",
+            "url": "https://github.com/JFWooten4/dimit/releases/download/v1.2/Dimiit-1.2.zip",
             "length": str(self.zip.stat().st_size),
             f"{{{SPARKLE}}}edSignature": base64.b64encode(b"x" * 64).decode() if valid_signature else "",
         })
@@ -279,8 +281,20 @@ esac
         generated.write_bytes(ET.tostring(root))
         self.env["MOCK_GENERATED"] = str(generated)
         self.mock("generate_appcast", 'for arg in "$@"; do directory="$arg"; done\ncp "$MOCK_GENERATED" "$directory/appcast.xml"', bin_dir)
+        self.mock("generate_keys", f'test "$*" = "--account dimiit -p"; echo "{PUBLIC_KEY}"', bin_dir)
         self.mock("sign_update", 'test "$1" = "--verify"', bin_dir)
         return generated
+
+    def test_appcast_rejects_a_different_signing_key(self):
+        self.setup_appcast(True)
+        info = self.app / "Contents/Info.plist"
+        metadata = plistlib.loads(info.read_bytes())
+        metadata["SUPublicEDKey"] = ""
+        info.write_bytes(plistlib.dumps(metadata))
+        original = self.feed.read_bytes()
+        self.assert_failure(self.run_script("make_appcast.sh"), "rebuild with DIMIT_SPARKLE_PUBLIC_KEY")
+        self.assertEqual(self.feed.read_bytes(), original)
+        self.assertFalse(any(call.startswith("generate_appcast ") for call in self.calls()))
 
     def test_appcast_rejects_unsigned_feed_atomically(self):
         self.setup_appcast(False)
@@ -295,7 +309,7 @@ esac
         result = self.run_script("make_appcast.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.feed.read_bytes(), generated.read_bytes())
-        self.assertTrue(self.calls()[-1].startswith("sign_update <--verify>"))
+        self.assertTrue(self.calls()[-1].startswith("sign_update <--verify> <--account> <dimiit>"))
         self.assertEqual(list(self.feed.parent.glob(".appcast.*")), [])
 
 

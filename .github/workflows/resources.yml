@@ -62,4 +62,4 @@ jobs:
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-source-packages" \
             -derivedDataPath "$RUNNER_TEMP/dimit-resources"
           python3 scripts/validate-resources.py --bundle \
-            "$RUNNER_TEMP/dimit-resources/Build/Products/Release/Dimit.app"
+            "$RUNNER_TEMP/dimit-resources/Build/Products/Release/Dimiit.app"

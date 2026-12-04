@@ -9,10 +9,10 @@ import unittest
 import zlib
 
 validate = runpy.run_path(str(Path(__file__).with_name("validate-website.py")))["validate"]
-PAGE = '<!DOCTYPE html><html lang="en"><head><title>Dimit</title></head><body><h1 id="top">Dimit</h1><a href="#top">Top</a><img src="image.png" alt="Dimit"><button>Copy</button></body></html>'
-FEED = '<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><title>Dimit</title><link>https://github.com/azakapro/dimit/releases</link><description>Updates</description>{}</channel></rss>'
+PAGE = '<!DOCTYPE html><html lang="en"><head><title>Dimiit v2</title></head><body><h1 id="top">Dimiit v2</h1><a href="#top">Top</a><img src="image.png" alt="Dimiit v2"><button>Copy</button></body></html>'
+FEED = '<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><title>Dimiit v2</title><link>https://github.com/JFWooten4/dimit/releases</link><description>Updates</description>{}</channel></rss>'
 SIGNATURE = base64.b64encode(bytes(64)).decode()
-ITEM = f'<item><sparkle:version>1</sparkle:version><sparkle:shortVersionString>1.0</sparkle:shortVersionString><enclosure url="https://github.com/azakapro/dimit/releases/download/v1.0/Dimit-1.0.zip" length="42" sparkle:edSignature="{SIGNATURE}"/></item>'
+ITEM = f'<item><sparkle:version>1</sparkle:version><sparkle:shortVersionString>1.0</sparkle:shortVersionString><enclosure url="https://github.com/JFWooten4/dimit/releases/download/v1.0/Dimiit-1.0.zip" length="42" sparkle:edSignature="{SIGNATURE}"/></item>'
 
 
 def chunk(kind, content):
@@ -49,7 +49,7 @@ class WebsiteTests(unittest.TestCase):
         cases = [
             (PAGE.replace("</h1>", "</h2>"), "unexpected closing tag"),
             (PAGE.replace(' lang="en"', ""), "document language"),
-            (PAGE.replace(' alt="Dimit"', ""), "missing alt"),
+            (PAGE.replace(' alt="Dimiit v2"', ""), "missing alt"),
             (PAGE.replace(">Copy<", "><"), "accessible name"),
             (PAGE.replace("#top", "#missing"), "missing fragment"),
             (PAGE.replace("image.png", "missing.png"), "missing local resource"),
@@ -63,7 +63,7 @@ class WebsiteTests(unittest.TestCase):
                 self.assertIn(expected, "\n".join(validate(self.root)))
 
     def test_same_site_absolute_resource(self):
-        self.write(PAGE.replace("image.png", "https://azakapro.github.io/dimit/image.png"), FEED.format(""))
+        self.write(PAGE.replace("image.png", "https://jfwooten4.github.io/dimit/image.png"), FEED.format(""))
         self.assertEqual(validate(self.root), [])
 
     def test_external_link_not_fetched(self):
@@ -96,7 +96,7 @@ class WebsiteTests(unittest.TestCase):
             (FEED.format(ITEM + ITEM), "duplicate Sparkle"),
             (FEED.format(ITEM.replace('length="42"', 'length="0"')), "enclosure length"),
             (FEED.format(ITEM.replace(SIGNATURE, "AAAA")), "EdDSA signature"),
-            (FEED.format(ITEM.replace("Dimit-1.0.zip", "latest.zip")), "immutable archive URL"),
+            (FEED.format(ITEM.replace("Dimiit-1.0.zip", "latest.zip")), "immutable archive URL"),
             (FEED.format(ITEM.replace("<sparkle:version>1", "<sparkle:version>abc")), "version/build"),
             ("<!DOCTYPE rss>" + FEED.format(""), "DTD"),
         ]

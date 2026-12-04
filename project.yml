@@ -3,7 +3,7 @@
 # there is never a merge conflict in a generated pbxproj.
 name: Dimit
 options:
-  bundleIdPrefix: app.dimit
+  bundleIdPrefix: app.dimiit
   deploymentTarget:
     macOS: "13.0"
   createIntermediateGroups: true
@@ -41,6 +41,7 @@ packages:
     exactVersion: 2.9.6
 targets:
   Dimit:
+    productName: Dimiit
     type: application
     platform: macOS
     deploymentTarget: "13.0"
@@ -58,9 +59,10 @@ targets:
     # never touches it and Xcode's build system just uses it as-is.
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.dimit.mac
-        PRODUCT_NAME: Dimit
-        MARKETING_VERSION: "0.6"
+        PRODUCT_BUNDLE_IDENTIFIER: app.dimiit.mac
+        PRODUCT_NAME: Dimiit
+        PRODUCT_MODULE_NAME: Dimit
+        MARKETING_VERSION: "2.0"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_FILE: Dimit/Info.plist
         SWIFT_EMIT_LOC_STRINGS: YES
@@ -78,7 +80,7 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         BUNDLE_LOADER: "$(TEST_HOST)"
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Dimit.app/Contents/MacOS/Dimit"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Dimiit.app/Contents/MacOS/Dimiit"
 schemes:
   Dimit:
     build:

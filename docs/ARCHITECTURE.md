@@ -1,4 +1,4 @@
-# Dimit — Architecture
+# Dimiit v2 — Architecture
 
 Companion to `CLAUDE.md` (product rules and API-level detail) and `docs/PLAN.md` (schedule). This file describes the app architecture and distribution pipeline. Change it before changing code.
 
@@ -8,7 +8,7 @@ Companion to `CLAUDE.md` (product rules and API-level detail) and `docs/PLAN.md`
 
 ```mermaid
 flowchart LR
-    subgraph Mac["Dimit.app (Swift, macOS 13+)"]
+    subgraph Mac["Dimiit.app (Swift, macOS 13+)"]
         UI[Menu bar + popover + settings] --> State[AppState]
         State --> Render["render(state, displays) → [DisplayCommand]"]
         Render --> Gamma[GammaController]
@@ -154,7 +154,7 @@ One `NSWindow` per screen, created lazily, keyed by display UUID. Properties fro
 | `AppState` (everything user-visible) | `UserDefaults.standard`, JSON blob, written 250 ms after the last change | `state.v1` |
 | Gamma baselines | memory only, never persisted (stale baselines would bake a tint in) | |
 | Sparkle's own bookkeeping (last check date, skipped version) | `UserDefaults.standard`, written by Sparkle itself | `SU*` keys |
-| Logs | `os_log`, subsystem `app.dimit.mac`; the last 200 lines are read back through `OSLogStore` for diagnostics | |
+| Logs | `os_log`, subsystem `app.dimiit.mac`; the last 200 lines are read back through `OSLogStore` for diagnostics | |
 
 The installed app uses no Keychain secret or persistent install identifier (§4). The release-signing key belongs only on the maintainer's build machine.
 
@@ -190,10 +190,10 @@ func target(at now: Date, phases: [SchedulePhase]) -> (warmthK: Double, brightne
 
 ## 4. Distribution and updates
 
-Dimit is **free and open source under the MIT licence**, copyright **2026 Azizullo Temirov**. The README is the product page. [GitHub Releases](https://github.com/azakapro/dimit/releases) distributes the DMG and the Sparkle ZIP; users can also build from source. No account, activation, licence key, feature gate or application server is required.
+Dimiit v2 is a fork of Azizullo Temirov’s original [Dimit](https://github.com/azakapro/dimit). The app is free and open source under the MIT licence. The README is the product page. [GitHub Releases](https://github.com/JFWooten4/dimit/releases) distributes the DMG and the Sparkle ZIP; users can also build from source. No account, activation, licence key, feature gate or application server is required.
 
 - **Sparkle is the only network-capable app feature.** `updateChecksEnabled` and `SUEnableAutomaticChecks` default to `false`. Automatic checks require explicit opt-in in onboarding or Settings. Choosing "Check for Updates…" explicitly consents to one check, without changing the automatic setting. Without either action, Sparkle must make no request; verify with a network monitor.
-- Feed: `SUFeedURL = https://azakapro.github.io/dimit/appcast.xml`. `scripts/make_appcast.sh` generates `docs/appcast.xml`; configure GitHub Pages to serve the repository's `docs/` folder. Keeping the small feed beside the release documentation makes changes reviewable without a second branch or a separate build pipeline. ZIP enclosure URLs point to GitHub Release assets, keeping binaries out of the repository.
+- Builds with the fork’s Sparkle public key enable the opt-in update controls. Feed: `SUFeedURL = https://jfwooten4.github.io/dimit/appcast.xml`. `scripts/make_appcast.sh` generates `docs/appcast.xml`; configure GitHub Pages to serve the repository's `docs/` folder. Keeping the small feed beside the release documentation makes changes reviewable without a second branch or a separate build pipeline. ZIP enclosure URLs point to GitHub Release assets, keeping binaries out of the repository.
 - Sparkle verifies each update's EdDSA signature. `SUPublicEDKey` belongs in Info.plist; the private signing key stays in the maintainer's login Keychain and is never committed. Sparkle and KeyboardShortcuts are the only external app dependencies, pre-approved by CLAUDE.md §2.
 - Upload the DMG and ZIP from the same built app to a GitHub Release before publishing the feed entry. Keep old assets available for existing appcast entries. Release instructions must state actual signing and notarization status; ad-hoc builds remain usable through the documented installation steps.
 - No accounts, analytics, telemetry, crash reporter, device identifier or email collection in the app. Logs use `os_log`; diagnostics are assembled locally and copied to the user's clipboard for review. The app never transmits them (CLAUDE.md §4.2).
@@ -203,7 +203,7 @@ Dimit is **free and open source under the MIT licence**, copyright **2026 Azizul
 
 As built in C6 (`docs/RELEASE.md` is the step-by-step):
 
-1. `scripts/build.sh` — `xcodebuild archive` + export with the Developer ID when `DIMIT_SIGN_IDENTITY`/`DIMIT_TEAM_ID` are set, ad-hoc otherwise; universal; hardened runtime; fails the build if the app carries any entitlement. Regenerates the Xcode project first. Emits `Dimit.app` and a `.zip`.
+1. `scripts/build.sh` — `xcodebuild archive` + export with the Developer ID when `DIMIT_SIGN_IDENTITY`/`DIMIT_TEAM_ID` are set, ad-hoc otherwise; universal; hardened runtime; fails the build if the app carries any entitlement. Regenerates the Xcode project first. Emits `Dimiit.app` and a `.zip`.
 2. `scripts/notarize.sh` — in this order, because the ticket has to be on the app before it is sealed into an image: notarize + staple the app → re-zip it for Sparkle → `scripts/build_dmg.sh` from the stapled app → notarize + staple the DMG. Refuses ad-hoc builds.
 3. `scripts/build_dmg.sh` — `hdiutil` image with an Applications symlink, mounted and checked after creation (contents, signature). No `create-dmg`, no background: cosmetics don't justify a dependency (CLAUDE.md §7 "As built in C6").
 4. `scripts/make_appcast.sh` — Sparkle `generate_appcast` with the EdDSA private key from the Keychain; output `docs/appcast.xml`, with enclosure URLs pointing to GitHub Release ZIP assets.

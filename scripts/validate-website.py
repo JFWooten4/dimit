@@ -12,10 +12,10 @@ from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 import zlib
 
-SITE = "azakapro.github.io"
+SITE = "jfwooten4.github.io"
 PREFIX = "/dimit/"
 SPARKLE = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
-RELEASES = "https://github.com/azakapro/dimit/releases"
+RELEASES = "https://github.com/JFWooten4/dimit/releases"
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 
 
@@ -289,7 +289,7 @@ def check_appcast(path):
             raise ValueError("duplicate Sparkle build or release version")
         builds.add(int(build))
         versions.add(version)
-        expected = f"{RELEASES}/download/v{version}/Dimit-{version}.zip"
+        expected = f"{RELEASES}/download/v{version}/Dimiit-{version}.zip"
         if enclosure.get("url") != expected:
             raise ValueError(f"expected immutable archive URL: {expected}")
         length = enclosure.get("length", "")

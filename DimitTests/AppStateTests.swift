@@ -6,7 +6,7 @@ final class AppStateTests: XCTestCase {
     private func freshState() -> AppState {
         // A random suite name per test = a clean UserDefaults every time,
         // so tests never see another test's leftover persisted state and
-        // never touch the real app.dimit.mac suite.
+        // never touch the real app.dimiit.mac suite.
         AppState(persistence: Persistence(suiteName: "test.\(UUID().uuidString)"))
     }
 

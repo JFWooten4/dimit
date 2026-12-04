@@ -29,7 +29,7 @@ enum DiagnosticsBundle {
         recentLogLines: [String]
     ) -> String {
         var lines: [String] = [
-            "Dimit diagnostics",
+            "\(Config.productName) diagnostics",
             "App version: \(appVersion)",
             "macOS: \(macOSVersion)",
             "Hardware: \(hardwareModel)",

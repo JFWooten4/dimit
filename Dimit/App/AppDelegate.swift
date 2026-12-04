@@ -24,7 +24,7 @@ private struct DisplayPipeline {
     let scheduleCoordinator: ScheduleCoordinator
     // C7. Mirrors the user's opt-in onto Sparkle; the only network code in
     // the app, inert until that opt-in is on (ARCHITECTURE.md §4).
-    let updateController: UpdateController
+    let updateController: UpdateController?
 }
 
 // NSApplicationDelegate callbacks all run on the main thread in practice;
@@ -140,7 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // real to call.
         onboardingWindowController.showIfNeeded()
 
-        Log.app.info("Dimit launched, version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?", privacy: .public)")
+        Log.app.info("\(Config.productName, privacy: .public) launched, version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?", privacy: .public)")
     }
 
     func applicationWillTerminate(_ notification: Notification) {

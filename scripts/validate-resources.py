@@ -119,8 +119,8 @@ def validate_metadata(project, info, bundle=None):
           and target["platform"] == "macOS", "invalid XcodeGen application target")
   require(settings["INFOPLIST_FILE"] == "Dimit/Info.plist",
           "XcodeGen must use the checked-in Info.plist")
-  require(settings["PRODUCT_NAME"] == "Dimit"
-          and settings["PRODUCT_BUNDLE_IDENTIFIER"] == "app.dimit.mac",
+  require(target["productName"] == settings["PRODUCT_NAME"] == "Dimiit"
+          and settings["PRODUCT_BUNDLE_IDENTIFIER"] == "app.dimiit.mac",
           "invalid product identity")
   for key in ("MARKETING_VERSION", "CURRENT_PROJECT_VERSION"):
     require(re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", str(settings[key])),
@@ -130,7 +130,7 @@ def validate_metadata(project, info, bundle=None):
           and str(project["settings"]["base"]["MACOSX_DEPLOYMENT_TARGET"]) == deployment,
           "inconsistent deployment targets")
   expected = {
-    "CFBundleName": "Dimit", "CFBundleDisplayName": "Dimit",
+    "CFBundleName": "Dimiit", "CFBundleDisplayName": "Dimiit v2",
     "CFBundlePackageType": "APPL", "LSUIElement": True,
     "LSMinimumSystemVersion": deployment, "NSPrincipalClass": "NSApplication",
     "CFBundleDevelopmentRegion": "en",
@@ -204,7 +204,7 @@ def validate(bundle):
 
 if __name__ == "__main__":
   parser = argparse.ArgumentParser(description=__doc__)
-  parser.add_argument("--bundle", type=Path, help="also validate the built Dimit.app")
+  parser.add_argument("--bundle", type=Path, help="also validate the built Dimiit.app")
   args = parser.parse_args()
   try:
     validate(args.bundle)

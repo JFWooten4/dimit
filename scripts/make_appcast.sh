@@ -12,7 +12,8 @@ cd "$(dirname "$0")/.."
 source scripts/lib.sh
 
 FEED=docs/appcast.xml
-RELEASES_URL=https://github.com/azakapro/dimit/releases
+RELEASES_URL=https://github.com/JFWooten4/dimit/releases
+SPARKLE_ACCOUNT=dimiit
 
 require_app "$APP"
 VERSION=$(app_version "$APP")
@@ -21,7 +22,7 @@ BUILD=$(app_build "$APP")
     || { echo "invalid release version: $VERSION" >&2; exit 1; }
 [[ "$BUILD" =~ ^[0-9]+$ ]] \
     || { echo "invalid build number: $BUILD" >&2; exit 1; }
-ZIP="$OUT/Dimit-$VERSION.zip"
+ZIP="$OUT/Dimiit-$VERSION.zip"
 [ -f "$ZIP" ] || { echo "missing $ZIP — run scripts/build.sh and scripts/notarize.sh" >&2; exit 1; }
 # Keep the signed-only gate: an ad-hoc update would fail on the user's Mac.
 is_developer_id_signed "$APP" \
@@ -35,11 +36,19 @@ find_tools() {
     while IFS= read -r dir; do candidates+=("$dir/SourcePackages/artifacts/sparkle/Sparkle/bin"); done \
         < <(ls -td ~/Library/Developer/Xcode/DerivedData/Dimit-* 2>/dev/null)
     for c in "${candidates[@]}"; do
-        if [ -x "$c/generate_appcast" ] && [ -x "$c/sign_update" ]; then echo "$c"; return; fi
+        if [ -x "$c/generate_appcast" ] && [ -x "$c/generate_keys" ] && [ -x "$c/sign_update" ]; then
+            echo "$c"
+            return
+        fi
     done
     return 1
 }
 BIN=$(find_tools) || { echo "Sparkle tools not found — run scripts/build.sh first so SPM resolves the package" >&2; exit 1; }
+
+APP_PUBLIC_KEY=$(app_sparkle_key "$APP" 2>/dev/null || true)
+SIGNING_PUBLIC_KEY=$("$BIN/generate_keys" --account "$SPARKLE_ACCOUNT" -p)
+[[ -n "$APP_PUBLIC_KEY" && "$APP_PUBLIC_KEY" == "$SIGNING_PUBLIC_KEY" ]] \
+    || { echo "The app does not contain the Dimiit Sparkle public key; rebuild with DIMIT_SPARKLE_PUBLIC_KEY" >&2; exit 1; }
 
 # Use the feed's filesystem so the final rename is atomic. The trap removes
 # all extracted content and archives on success, failure or interruption.
@@ -48,9 +57,9 @@ STAGE=$(mktemp -d docs/.appcast.XXXXXX)
 trap 'rm -rf "$STAGE"' EXIT
 mkdir "$STAGE/archives" "$STAGE/unpacked"
 cp "$ZIP" "$STAGE/archives/"
-STAGED_ZIP="$STAGE/archives/Dimit-$VERSION.zip"
+STAGED_ZIP="$STAGE/archives/Dimiit-$VERSION.zip"
 ditto -x -k "$STAGED_ZIP" "$STAGE/unpacked"
-ARCHIVED_APP="$STAGE/unpacked/Dimit.app"
+ARCHIVED_APP="$STAGE/unpacked/Dimiit.app"
 require_app "$ARCHIVED_APP"
 is_developer_id_signed "$ARCHIVED_APP" \
     || { echo "archive is not Developer-ID signed" >&2; exit 1; }
@@ -64,6 +73,7 @@ diff -qr "$APP" "$ARCHIVED_APP" \
 # Copy only the feed and current zip: never mix archives from previous tags.
 if [ -f "$FEED" ]; then cp "$FEED" "$STAGE/archives/appcast.xml"; fi
 "$BIN/generate_appcast" \
+    --account "$SPARKLE_ACCOUNT" \
     --download-url-prefix "$RELEASES_URL/download/v$VERSION/" \
     --link "$RELEASES_URL/tag/v$VERSION" \
     --maximum-versions 5 --maximum-deltas 0 "$STAGE/archives"
@@ -80,7 +90,7 @@ import xml.etree.ElementTree as ET
 
 previous_path, generated_path, zip_path, version, build = sys.argv[1:]
 sparkle = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
-release_prefix = "https://github.com/azakapro/dimit/releases/download/"
+release_prefix = "https://github.com/JFWooten4/dimit/releases/download/"
 
 def read_items(path):
     root = ET.parse(path).getroot()
@@ -97,7 +107,7 @@ def read_items(path):
         item_version = item.findtext(sparkle + "shortVersionString") or enclosure.get(sparkle + "shortVersionString", "")
         if not re.fullmatch(r"[0-9]+", item_build) or not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", item_version):
             raise ValueError(f"{path}: missing or invalid version/build")
-        expected_url = f"{release_prefix}v{item_version}/Dimit-{item_version}.zip"
+        expected_url = f"{release_prefix}v{item_version}/Dimiit-{item_version}.zip"
         if enclosure.get("url") != expected_url:
             raise ValueError(f"{path}: archive URL must be {expected_url}")
         signature = enclosure.get(sparkle + "edSignature", "")
@@ -132,7 +142,7 @@ except (ValueError, ET.ParseError, OSError) as error:
     sys.exit(f"appcast validation failed: {error}")
 PY
 )
-"$BIN/sign_update" --verify "$STAGED_ZIP" "$SIGNATURE"
+"$BIN/sign_update" --verify --account "$SPARKLE_ACCOUNT" "$STAGED_ZIP" "$SIGNATURE"
 mv "$STAGE/archives/appcast.xml" "$FEED"
 echo "appcast: $FEED (v$VERSION, build $BUILD)"
 echo "Publish the matching DMG and zip to $RELEASES_URL/tag/v$VERSION before committing the feed."

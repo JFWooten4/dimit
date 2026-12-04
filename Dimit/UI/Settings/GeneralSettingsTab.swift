@@ -31,8 +31,10 @@ struct GeneralSettingsTab: View {
 
                 languagePicker
 
-                Toggle(isOn: $appState.updateChecksEnabled) {
-                    Text("settings.updates")
+                if UpdateController.isConfigured {
+                    Toggle(isOn: $appState.updateChecksEnabled) {
+                        Text("settings.updates")
+                    }
                 }
             }
 

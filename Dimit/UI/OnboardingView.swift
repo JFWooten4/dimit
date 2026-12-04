@@ -91,11 +91,13 @@ struct OnboardingView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Toggle(isOn: $appState.updateChecksEnabled) {
-                Text("settings.updates")
+            if UpdateController.isConfigured {
+                Toggle(isOn: $appState.updateChecksEnabled) {
+                    Text("settings.updates")
+                }
+                .toggleStyle(.checkbox)
+                .padding(.top, 8)
             }
-            .toggleStyle(.checkbox)
-            .padding(.top, 8)
 
             // The "for safety" button: if anything about the first ON
             // leaves the screen wrong, this is one click away without

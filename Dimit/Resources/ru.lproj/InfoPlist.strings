@@ -2,5 +2,5 @@
    in Localizable.xcstrings — for consistency with the in-app string.
    Translated directly (not machine-translated); a native speaker should
    still sanity-check before 1.0, same as any other ru copy in this repo. */
-"NSLocationUsageDescription" = "Dimit использует ваше местоположение только для расчёта времени восхода и захода солнца в расписании «От заката до рассвета». Данные никуда не отправляются.";
-"NSLocationWhenInUseUsageDescription" = "Dimit использует ваше местоположение только для расчёта времени восхода и захода солнца в расписании «От заката до рассвета». Данные никуда не отправляются.";
+"NSLocationUsageDescription" = "Dimiit v2 использует ваше местоположение только для расчёта времени восхода и захода солнца в расписании «От заката до рассвета». Данные никуда не отправляются.";
+"NSLocationWhenInUseUsageDescription" = "Dimiit v2 использует ваше местоположение только для расчёта времени восхода и захода солнца в расписании «От заката до рассвета». Данные никуда не отправляются.";

@@ -1,6 +1,6 @@
 <img src="docs/images/icon.png" width="96" alt="">
 
-# Dimit
+# Dimiit v2
 
 [![XCTest](https://github.com/JFWooten4/dimit/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/ci.yml)
 [![Compilation](https://github.com/JFWooten4/dimit/actions/workflows/compilation.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/compilation.yml)
@@ -11,12 +11,14 @@
 
 See [CI and local checks](docs/CI.md) for all workflows, reports, and reproduction commands.
 
-**Free and open source under the MIT licence.** Dimit is a native macOS menu-bar
+**Free and open source under the MIT licence.** Dimiit v2 is a native macOS menu-bar
 app that warms your screen down to pure red, dims it in software, and offers a
 PWM-Safe mode that holds supported backlights at 100%. Two sliders, three
 presets, one ON/OFF button. English, Uzbek (Latin), and Russian.
 
-[Download from GitHub Releases](https://github.com/azakapro/dimit/releases),
+Dimiit v2 is a fork of Azizullo Temirov’s original [Dimit](https://github.com/azakapro/dimit).
+
+[View GitHub Releases](https://github.com/JFWooten4/dimit/releases),
 or [build it yourself](#how-to-build). Every feature is free: no accounts,
 licence keys, activation, or telemetry.
 
@@ -24,26 +26,24 @@ licence keys, activation, or telemetry.
   “0K” is a name for pure red, not a physical temperature.
 - **Software brightness down to 10%**, with settings applied across connected displays.
 - **PWM-Safe mode** pins a supported hardware backlight at 100% and uses software
-  dimming. Whether that eliminates pulsing depends on the panel; Dimit does not
+  dimming. Whether that eliminates pulsing depends on the panel; Dimiit v2 does not
   measure flicker. Third-party DDC/CI control is experimental and off by default.
 - **Sunset/sunrise or fixed-time schedules**, calculated locally from a bundled
   city list or an optional device location, plus presets and global shortcuts.
 - **Bell-curve schedule** with wake-up, peak and bedtime controls: ease from a
   chosen low brightness to a daytime peak, then gradually dim again for the night.
 - **Login-based timing** for bell-curve and fixed schedules: start a single cycle
-  when Dimit launches in your macOS login session, including through screen
+  when Dimiit v2 launches in your macOS login session, including through screen
   savers and sleeps of two hours or less. Sleeping longer than two hours starts
   a new cycle upon wake; logging out or restarting also starts a new session.
   Enable **Launch at Login** to start the timer at login rather than first
-  opening Dimit manually. The final phase holds until the next cycle.
+  opening Dimiit v2 manually. The final phase holds until the next cycle.
 - **Restore Colours** is available from the menu. OFF, quit, signal handlers,
   and launch restore the gamma tables; restoration on relaunch also handles a
   force-killed process.
 
-The app makes no network requests unless you enable automatic updates or
-explicitly choose **Check for Updates…**. Sparkle uses the
-[GitHub Pages appcast](https://azakapro.github.io/dimit/appcast.xml) and release
-assets for updates. Automatic checks are off by default. No Accessibility,
+Builds configured for signed updates check the fork’s appcast only when you
+enable automatic updates or choose **Check for Updates…**. No Accessibility,
 Screen Recording, or administrator permission is required; Location is requested
 only when you press **Use my location**.
 
@@ -53,16 +53,16 @@ Requires **macOS 13 or later**, on Apple silicon or Intel; the release build is
 universal. This is the deployment target, not a claim that every version has
 been tested. See the systems and limitations below.
 
-1. Download the DMG attached to a [GitHub Release](https://github.com/azakapro/dimit/releases).
-2. Open it and drag **Dimit.app** into **Applications**.
-3. The current v0.6 beta is ad-hoc signed and **not notarized**. After downloading
-   it from this repository, remove its quarantine flag in Terminal:
+1. When available, download the DMG attached to a [GitHub Release](https://github.com/JFWooten4/dimit/releases).
+2. Open it and drag **Dimiit.app** into **Applications**.
+3. If the release notes say the build is **ad-hoc signed**, follow those notes.
+   For a trusted build from this repository, remove its quarantine flag in Terminal:
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Dimit.app
+   xattr -dr com.apple.quarantine /Applications/Dimiit.app
    ```
 
-4. Open Dimit from Applications. Its icon appears in the menu bar, with no Dock icon.
+4. Open Dimiit v2 from Applications. Its icon appears in the menu bar, with no Dock icon.
 
 Follow the signing status in each release's notes; a future notarized release
 will not need the quarantine step. Quit an older running copy before installing
@@ -90,7 +90,7 @@ macOS 13 and 14, Intel hardware, and other display combinations still need repor
   are in [CLAUDE.md §3.3](CLAUDE.md#33-gamma-tables-gammacontrollerswift) and
   [QA](docs/QA.md). Turning off automatic brightness in System Settings → Displays
   helps on many of them. Every Mac we have been able to test on works, so this is
-  Apple's evidence rather than ours. Dimit has no tint fallback: where the bug does
+  Apple's evidence rather than ours. Dimiit v2 has no tint fallback: where the bug does
   hit, dimming and PWM-Safe still work but colours do not change, and **pinning the
   backlight without working gamma dimming makes the screen brighter**.
 - **Capture with other recorders.** Screenshots, QuickTime recordings and Zoom shares
@@ -113,16 +113,16 @@ Swift 6 toolchain in **Swift 5 language mode**. Bootstrap installs XcodeGen via
 Homebrew if it is missing, then generates the project:
 
 ```bash
-git clone https://github.com/azakapro/dimit.git
+git clone https://github.com/JFWooten4/dimit.git
 cd dimit
 scripts/bootstrap.sh
 xcodebuild test -project Dimit.xcodeproj -scheme Dimit -destination 'platform=macOS'
 scripts/build.sh
 ```
 
-Quit any running Dimit before the last command: it builds a universal release
+Quit any running copy of Dimiit v2 or the original Dimit before the last command: it builds a universal release
 app and verifies that the artifact launches and exits cleanly. The result is
-`build/release/Dimit.app`; `scripts/build_dmg.sh` packages an ad-hoc beta DMG.
+`build/release/Dimiit.app`; `scripts/build_dmg.sh` packages an ad-hoc beta DMG.
 For local debugging, open `Dimit.xcodeproj` and run the Dimit scheme.
 
 `Dimit.xcodeproj` is generated and gitignored: edit `project.yml`, then re-run
@@ -137,7 +137,7 @@ macOS build, run `swift scripts/gamma_spike.swift` before trusting gamma results
 
 ## How to report a bug
 
-[Open a bug report](https://github.com/azakapro/dimit/issues/new?template=bug_report.md)
+[Open a bug report](https://github.com/JFWooten4/dimit/issues/new?template=bug_report.md)
 with the app version, Mac model, macOS version, display and connection, steps,
 and expected versus actual behaviour. **Do not paste serial numbers** or precise
 personal coordinates. Review copied diagnostics and screenshots before sharing.
@@ -146,9 +146,7 @@ For colour issues, describe the physical screen; screenshots cannot prove a gamm
 
 ## Support
 
-Dimit is free and always will be. If it earned a place in your menu bar,
-[you can buy me a coffee](https://buymeacoffee.com/azakapro) — entirely optional,
-and it unlocks nothing, because there is nothing to unlock.
+You can support original Dimit author Azizullo Temirov on [Buy Me a Coffee](https://buymeacoffee.com/azakapro).
 
 ## Licence
 

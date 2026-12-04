@@ -96,7 +96,7 @@ def build_reports(project, packages, workflows, commit, resolved):
     if package["relationship"] == "direct":
       direct.append(ref)
   bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
-         "metadata": {"component": {"type": "application", "bom-ref": root, "name": "Dimit", "version": version},
+         "metadata": {"component": {"type": "application", "bom-ref": root, "name": "Dimiit v2", "version": version},
                       "properties": [{"name": "dimit:source:commit", "value": commit},
                                      {"name": "dimit:inventory:scope", "value": scope}]},
          "components": components,

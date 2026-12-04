@@ -28,9 +28,17 @@ final class UpdateController {
     private let standardController: SPUStandardUpdaterController?
     private var cancellables = Set<AnyCancellable>()
 
+    static var isConfigured: Bool {
+        guard let publicKey = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String else {
+            return false
+        }
+        return Data(base64Encoded: publicKey)?.count == 32
+    }
+
     /// Production: wraps `SPUStandardUpdaterController`, which owns the
     /// updater, the standard UI and the "Check for Updates…" user driver.
-    convenience init(appState: AppState) {
+    convenience init?(appState: AppState) {
+        guard Self.isConfigured else { return nil }
         let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
         self.init(appState: appState, updater: controller.updater, standardController: controller)
     }

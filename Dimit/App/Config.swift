@@ -5,8 +5,8 @@ import Foundation
 /// (pricing, API host, feature flags) is added here as that cycle lands —
 /// see the `// C4`, `// C5` etc. markers below for what's still to come.
 enum Config {
-    static let productName = "Dimit"
-    static let bundleID = "app.dimit.mac"
+    static let productName = "Dimiit v2"
+    static let bundleID = "app.dimiit.mac"
 
     // MARK: - Warmth (CLAUDE.md §3.2)
     static let minWarmthK: Double = 0

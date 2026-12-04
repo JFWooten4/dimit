@@ -31,7 +31,7 @@ NSGradient(
     ending: NSColor(calibratedWhite: 0.105, alpha: 1)
 )?.draw(in: canvas, angle: 90)
 
-// A restrained orange glow behind Dimit and a neutral glow behind Applications.
+// A restrained orange glow behind Dimiit v2 and a neutral glow behind Applications.
 let warmGlow = NSGradient(colors: [
     NSColor(calibratedRed: 1.00, green: 0.30, blue: 0.06, alpha: 0.23),
     NSColor(calibratedRed: 0.55, green: 0.13, blue: 0.03, alpha: 0.08),
@@ -58,13 +58,13 @@ func centeredText(_ text: String, y: CGFloat, font: NSFont, color: NSColor) {
 }
 
 centeredText(
-    "Install Dimit",
+    "Install Dimiit v2",
     y: 328,
     font: .systemFont(ofSize: 29, weight: .semibold),
     color: NSColor(calibratedWhite: 0.965, alpha: 1)
 )
 centeredText(
-    "Drag Dimit into Applications",
+    "Drag Dimiit v2 into Applications",
     y: 298,
     font: .systemFont(ofSize: 14, weight: .regular),
     color: NSColor(calibratedWhite: 0.73, alpha: 1)
@@ -86,7 +86,7 @@ for (cx, color) in [(175.0, NSColor(calibratedRed: 1, green: 0.38, blue: 0.08, a
     }
 }
 
-// Drag arrow between Dimit and Applications.
+// Drag arrow between Dimiit v2 and Applications.
 let arrowColor = NSColor(calibratedRed: 0.91, green: 0.40, blue: 0.17, alpha: 0.84)
 arrowColor.setStroke()
 let shaft = NSBezierPath()

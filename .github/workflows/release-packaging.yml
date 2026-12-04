@@ -41,8 +41,8 @@ jobs:
           source scripts/lib.sh
           version=$(app_version "$APP")
           build=$(app_build "$APP")
-          zip="$OUT/Dimit-$version.zip"
-          dmg="$OUT/Dimit-$version.dmg"
+          zip="$OUT/Dimiit-$version.zip"
+          dmg="$OUT/Dimiit-$version.dmg"
           scratch=$(mktemp -d)
           mounted=0
           cleanup() {
@@ -58,7 +58,7 @@ jobs:
             require_app "$bundle"
             [ "$(app_version "$bundle")" = "$version" ]
             [ "$(app_build "$bundle")" = "$build" ]
-            lipo "$bundle/Contents/MacOS/Dimit" -verify_arch arm64 x86_64
+            lipo "$bundle/Contents/MacOS/Dimiit" -verify_arch arm64 x86_64
             codesign --verify --deep --strict --all-architectures "$bundle"
             assert_release_signature "$bundle" adhoc
             for arch in arm64 x86_64; do
@@ -70,7 +70,7 @@ jobs:
                 python3 -c 'import plistlib, sys; assert plistlib.load(open(sys.argv[1], "rb")) == {}, "Unexpected entitlements"' "$entitlements"
               fi
             done
-            cmp "$APP/Contents/MacOS/Dimit" "$bundle/Contents/MacOS/Dimit"
+            cmp "$APP/Contents/MacOS/Dimiit" "$bundle/Contents/MacOS/Dimiit"
           }
 
           verify_app "$APP"
@@ -78,14 +78,14 @@ jobs:
           unzip -tq "$zip"
           mkdir "$scratch/zip"
           ditto -x -k "$zip" "$scratch/zip"
-          verify_app "$scratch/zip/Dimit.app"
+          verify_app "$scratch/zip/Dimiit.app"
 
           test -s "$dmg"
           hdiutil verify "$dmg"
           mkdir "$scratch/image"
           hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$scratch/image" "$dmg"
           mounted=1
-          verify_app "$scratch/image/Dimit.app"
+          verify_app "$scratch/image/Dimiit.app"
           [ -L "$scratch/image/Applications" ]
           [ "$(readlink "$scratch/image/Applications")" = /Applications ]
           test -s "$scratch/image/.background/dmg-background.png"

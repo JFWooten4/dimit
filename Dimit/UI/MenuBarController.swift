@@ -181,14 +181,16 @@ final class MenuBarController: NSObject {
 
         // C7: a user-initiated check is allowed whatever the automatic
         // opt-in says (CLAUDE.md §4.3) — the user clicking is the consent.
-        let updatesItem = NSMenuItem(
-            title: appState.localized("menu.check_updates"),
-            action: #selector(checkForUpdatesClicked),
-            keyEquivalent: ""
-        )
-        updatesItem.target = self
-        updatesItem.isEnabled = canCheckForUpdates()
-        menu.addItem(updatesItem)
+        if UpdateController.isConfigured {
+            let updatesItem = NSMenuItem(
+                title: appState.localized("menu.check_updates"),
+                action: #selector(checkForUpdatesClicked),
+                keyEquivalent: ""
+            )
+            updatesItem.target = self
+            updatesItem.isEnabled = canCheckForUpdates()
+            menu.addItem(updatesItem)
+        }
 
         let quitItem = NSMenuItem(
             title: appState.localized("menu.quit"),

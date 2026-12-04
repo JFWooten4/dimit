@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds a universal (arm64 + x86_64) Release Dimit.app into build/release/.
+# Builds a universal (arm64 + x86_64) Release Dimiit.app into build/release/.
 #
 # Two modes, chosen by environment (docs/RELEASE.md):
 #   DIMIT_SIGN_IDENTITY="Developer ID Application: <name> (<TEAMID>)"  and  DIMIT_TEAM_ID=<TEAMID>
@@ -13,7 +13,7 @@
 #          publish it only as a clearly labelled GitHub prerelease, never
 #          through Sparkle. Continue with scripts/build_dmg.sh.
 #
-# Output: build/release/Dimit.app and build/release/Dimit-<version>.zip.
+# Output: build/release/Dimiit.app and build/release/Dimiit-<version>.zip.
 #
 # Regenerates Dimit.xcodeproj from project.yml first (scripts/bootstrap.sh),
 # so close the project in Xcode before running this.
@@ -33,12 +33,13 @@ scripts/bootstrap.sh >/dev/null
 # propagates under `set -e` — no output filtering that could swallow a
 # failed archive (C6 review).
 COMMON=(-project Dimit.xcodeproj -scheme Dimit -configuration Release -quiet
-        ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CURRENT_PROJECT_VERSION="$BUILD")
+        ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CURRENT_PROJECT_VERSION="$BUILD"
+        DIMIT_SPARKLE_PUBLIC_KEY="${DIMIT_SPARKLE_PUBLIC_KEY:-}")
 
 if [ -n "${DIMIT_SIGN_IDENTITY:-}" ]; then
     : "${DIMIT_TEAM_ID:?set DIMIT_TEAM_ID alongside DIMIT_SIGN_IDENTITY}"
     echo "Building ($BUILD), Developer ID: $DIMIT_SIGN_IDENTITY"
-    xcodebuild archive "${COMMON[@]}" -archivePath "$OUT/Dimit.xcarchive" \
+    xcodebuild archive "${COMMON[@]}" -archivePath "$OUT/Dimiit.xcarchive" \
         CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$DIMIT_SIGN_IDENTITY" DEVELOPMENT_TEAM="$DIMIT_TEAM_ID"
     cat > "$OUT/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -50,9 +51,9 @@ if [ -n "${DIMIT_SIGN_IDENTITY:-}" ]; then
     <key>signingCertificate</key><string>Developer ID Application</string>
 </dict></plist>
 PLIST
-    xcodebuild -exportArchive -archivePath "$OUT/Dimit.xcarchive" \
+    xcodebuild -exportArchive -archivePath "$OUT/Dimiit.xcarchive" \
         -exportOptionsPlist "$OUT/ExportOptions.plist" -exportPath "$OUT/export" -quiet
-    mv "$OUT/export/Dimit.app" "$APP"
+    mv "$OUT/export/Dimiit.app" "$APP"
     rm -rf "$OUT/export"
 else
     echo "Building ($BUILD), AD-HOC signed (beta/local only — no DIMIT_SIGN_IDENTITY set)"
@@ -78,13 +79,13 @@ else
     # re-signs embedded frameworks with the same Team ID as the app.
     xcodebuild build "${COMMON[@]}" -derivedDataPath "$OUT/DerivedData" \
         CODE_SIGN_IDENTITY="-" ENABLE_HARDENED_RUNTIME=NO
-    cp -R "$OUT/DerivedData/Build/Products/Release/Dimit.app" "$APP"
+    cp -R "$OUT/DerivedData/Build/Products/Release/Dimiit.app" "$APP"
 fi
 
 # Prove what was built before anything ships it.
 codesign --verify --deep --strict "$APP"
 echo "signature: valid"
-echo "architectures: $(lipo -archs "$APP/Contents/MacOS/Dimit")"
+echo "architectures: $(lipo -archs "$APP/Contents/MacOS/Dimiit")"
 VERSION=$(app_version "$APP")
 echo "version: $VERSION ($(app_build "$APP"))"
 if [ -n "${DIMIT_SIGN_IDENTITY:-}" ]; then
@@ -103,15 +104,15 @@ fi
 #
 # The binary is started directly rather than via `open`, so this is a new
 # process with a known PID and not a re-activation of a copy that is
-# already running. It refuses to run beside one: two Dimits fight over the
-# gamma table, and the check would be measuring the wrong process anyway.
+# already running. Dimiit and the original Dimit both write to the same
+# display gamma tables, so the launch check needs sole access.
 # If the saved state has the filter ON, the screen tints for those three
 # seconds and restores — the same thing every QA probe in docs/QA.md does.
-if pgrep -x Dimit >/dev/null; then
-    echo "ERROR: Dimit is running — quit it first; the launch check needs to start its own copy" >&2
+if pgrep -x 'Dimiit|Dimit' >/dev/null; then
+    echo "ERROR: Dimiit or Dimit is running — quit it first; the launch check needs to start its own copy" >&2
     exit 1
 fi
-"$APP/Contents/MacOS/Dimit" >/dev/null 2>&1 &
+"$APP/Contents/MacOS/Dimiit" >/dev/null 2>&1 &
 SMOKE_PID=$!
 sleep 3
 if kill -0 "$SMOKE_PID" 2>/dev/null; then
@@ -125,9 +126,9 @@ if kill -0 "$SMOKE_PID" 2>/dev/null; then
     echo "launch check: alive after 3 s, quit cleanly on SIGTERM"
 else
     wait "$SMOKE_PID" 2>/dev/null || true
-    echo "ERROR: the built app died within 3 s of launch — see the newest ~/Library/Logs/DiagnosticReports/Dimit-*.ips" >&2
+    echo "ERROR: the built app died within 3 s of launch — see the newest ~/Library/Logs/DiagnosticReports/Dimiit-*.ips" >&2
     exit 1
 fi
 
-ditto -c -k --keepParent "$APP" "$OUT/Dimit-$VERSION.zip"
-echo "built: $APP  and  $OUT/Dimit-$VERSION.zip"
+ditto -c -k --keepParent "$APP" "$OUT/Dimiit-$VERSION.zip"
+echo "built: $APP  and  $OUT/Dimiit-$VERSION.zip"
