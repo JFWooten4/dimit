@@ -14,7 +14,7 @@ their scope, not a claim that every workflow has passed on a particular build.
 
 | Workflow | Evidence produced |
 |---|---|
-| [XCTest](../.github/workflows/ci.yml) | Independent State, Schedule, Solar, Display, PWM, Rendering, and Utilities test groups; test-group inventory validation; individual and combined coverage reports and result bundles. |
+| [XCTest](../.github/workflows/ci.yml) | Independent State, Schedule, Solar, Display, PWM, Rendering, Accessibility, and Utilities test groups; test-group inventory validation; individual and combined coverage reports and result bundles. |
 | [Compilation](../.github/workflows/compilation.yml) | Debug and Release compilation for arm64 and x86_64 on the configured Xcode and macOS runners; executable architecture and deployment target checks. Compilation alone does not prove runtime compatibility on older systems. |
 | [Swift analysis](../.github/workflows/swift-analysis.yml) | Compiler concurrency diagnostics and Xcode static analyzer diagnostics. |
 | [Address Sanitizer](../.github/workflows/address-sanitizer.yml) and [Thread Sanitizer](../.github/workflows/thread-sanitizer.yml) | Independent instrumented XCTest runs for memory and threading defects on exercised paths. Absence of a report is not proof that all races or memory errors are absent. |
@@ -40,7 +40,7 @@ unavailable runner or skipped hardware-related check is not a passing result.
 | Sleep and wake | Simulated wake and reconfiguration events, reapplication and overlay recreation. | Perform real sleep, lid close, wake, and display sleep on physical Macs with the filter and PWM-Safe active. Verify tint, brightness, overlays, and recovery after wake. |
 | Quit and crash recovery | Mock restore paths and real process lifecycle checks on a hosted macOS session. | Verify actual panel colors and hardware brightness on OFF, menu quit, SIGTERM, force quit, and relaunch. A clean process exit does not establish restoration of a physical panel. |
 | Extreme dim and capture | Render math, dim floor, and off-screen layout checks. | At brightness below 30%, check physical dimming, overlay coverage across displays and Spaces, fullscreen and HDR content, and unaffected screenshots, recordings, and screen sharing. |
-| UI and OS integration | Off-screen layout and contrast tests, state persistence, schedule logic, and update-controller tests. | Check the live menu bar and popover, keyboard navigation, VoiceOver in all three languages, global hotkeys, permissions, logout/login and reboot, and real scheduled transitions. Verify translations with fluent speakers. |
+| UI and OS integration | Off-screen layout and contrast tests in English, Russian, and Uzbek, native accessibility names, state persistence, schedule logic, and update-controller tests. | Check the live menu bar and popover, keyboard navigation, VoiceOver in all three languages, global hotkeys, permissions, logout/login and reboot, and real scheduled transitions. Verify translations with fluent speakers. |
 | Performance and compatibility | Automated tests and build configurations exercise selected workloads and toolchains. | Measure idle CPU over five minutes, popover opening, and slider-to-screen latency on target systems. Exercise actual installations on the supported macOS releases and Intel and Apple Silicon hardware. |
 
 Gamma API success and read-back describe the stored lookup table, not the
