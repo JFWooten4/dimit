@@ -105,7 +105,7 @@ class Page(HTMLParser):
         content = "".join(parts).strip()
         if tag == "title":
             self.title = bool(content)
-        if tag in {"button", "a"} and not (content or attrs.get("aria-label", "").strip() or attrs.get("aria-labelledby")):
+        if tag in {"button", "a"} and not (content or (attrs.get("aria-label") or "").strip() or attrs.get("aria-labelledby")):
             self.fail(f"<{tag}> has no accessible name")
         if self.stack and tag not in {"script", "style"}:
             self.stack[-1][2].append(content)
@@ -187,6 +187,71 @@ def check_png(path):
         raise ValueError("invalid PNG image stream")
 
 
+def check_jpeg(path):
+    """Validate JPEG marker framing, frame dimensions, scans, and end marker."""
+    data = path.read_bytes()
+    if not data.startswith(b"\xff\xd8"):
+        raise ValueError("invalid JPEG signature")
+    offset = 2
+    frame = scan = False
+    in_scan = False
+    while offset < len(data):
+        if in_scan:
+            offset = data.find(b"\xff", offset)
+            if offset == -1:
+                break
+        if data[offset] != 0xff:
+            raise ValueError("invalid JPEG marker framing")
+        while offset < len(data) and data[offset] == 0xff:
+            offset += 1
+        if offset == len(data):
+            break
+        marker = data[offset]
+        offset += 1
+        if in_scan and (marker == 0 or 0xd0 <= marker <= 0xd7):
+            continue
+        in_scan = False
+        if marker == 0xd9:
+            if frame and scan and offset == len(data):
+                return
+            raise ValueError("incomplete JPEG or trailing data")
+        if marker in {0, 0xd8} or 0xd0 <= marker <= 0xd7 or offset + 2 > len(data):
+            raise ValueError("invalid JPEG marker")
+        length, = struct.unpack_from(">H", data, offset)
+        end = offset + length
+        if length < 2 or end > len(data):
+            raise ValueError("truncated JPEG segment")
+        if marker in {0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7,
+                      0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf}:
+            if length < 8 or not all(struct.unpack_from(">HH", data, offset + 3)):
+                raise ValueError("invalid JPEG frame dimensions")
+            frame = True
+        if marker == 0xda:
+            if not frame or length < 6:
+                raise ValueError("invalid JPEG scan")
+            scan = in_scan = True
+        offset = end
+    raise ValueError("missing JPEG end marker")
+
+
+def check_image(root, target):
+    # The two original screenshots are JPEGs with historical .png URLs.
+    # Keep those URLs/content unchanged; reject format mismatches elsewhere.
+    legacy = {"images/popover-off.png", "images/popover-on.png"}
+    suffix = target.suffix.lower()
+    if suffix in {".jpg", ".jpeg"}:
+        check_jpeg(target)
+    elif suffix == ".png":
+        if target.relative_to(root).as_posix() in legacy:
+            with target.open("rb") as stream:
+                if stream.read(2) == b"\xff\xd8":
+                    check_jpeg(target)
+                    return
+        check_png(target)
+    else:
+        raise ValueError(f"unsupported local image format: {target.name}")
+
+
 def check_appcast(path):
     data = path.read_bytes()
     if re.search(rb"<!\s*(?:DOCTYPE|ENTITY)\b", data, re.I):
@@ -259,9 +324,7 @@ def validate(root):
                 if fragment and target in pages and fragment not in pages[target].ids:
                     raise ValueError(f"missing fragment: {value}")
                 if is_image and target not in checked_images:
-                    if target.suffix.lower() != ".png":
-                        raise ValueError(f"unsupported local image format: {value}")
-                    check_png(target)
+                    check_image(root, target)
                     checked_images.add(target)
             except (ValueError, OSError, zlib.error) as error:
                 errors.append(f"{page.path}:{line}: {error}")

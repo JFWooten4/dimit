@@ -23,6 +23,11 @@ PNG = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 0,
        + chunk(b"IDAT", zlib.compress(b"\x00\xff")) + chunk(b"IEND", b""))
 
 
+# Minimal marker-framing fixture (not a decoded photograph).
+JPEG = (b"\xff\xd8\xff\xc0\x00\x0b\x08\x00\x01\x00\x01\x01\x01\x11\x00"
+        b"\xff\xda\x00\x08\x01\x01\x00\x00\x3f\x00\x12\xff\x00\xff\xd9")
+
+
 class WebsiteTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -68,6 +73,22 @@ class WebsiteTests(unittest.TestCase):
     def test_corrupt_image(self):
         (self.root / "image.png").write_bytes(PNG[:-1])
         self.assertIn("PNG", "\n".join(validate(self.root)))
+
+    def test_legacy_jpeg_and_format_mismatch(self):
+        images = self.root / "images"
+        images.mkdir()
+        screenshot = images / "popover-off.png"
+        screenshot.write_bytes(JPEG)
+        self.write(PAGE.replace("image.png", "images/popover-off.png"), FEED.format(""))
+        self.assertEqual(validate(self.root), [])
+        screenshot.write_bytes(JPEG[:-1])
+        self.assertIn("JPEG", "\n".join(validate(self.root)))
+        self.write(PAGE, FEED.format(""))
+        (self.root / "image.png").write_bytes(JPEG)
+        self.assertIn("invalid PNG signature", "\n".join(validate(self.root)))
+        (self.root / "image.jpg").write_bytes(JPEG)
+        self.write(PAGE.replace("image.png", "image.jpg"), FEED.format(""))
+        self.assertEqual(validate(self.root), [])
 
     def test_bad_appcasts(self):
         cases = [
