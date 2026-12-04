@@ -29,6 +29,20 @@ skipped, and queued jobs. Use the XCTest result bundles and coverage reports
 to identify exercised code, not as evidence of hardware behavior. An
 unavailable runner or skipped hardware-related check is not a passing result.
 
+## Execution policy
+
+Automatic CI runs on pull requests targeting main and pushes to main. Open a
+draft pull request for checks before review; use manual dispatch for a
+standalone branch. This avoids duplicate feature-branch push and pull-request
+runs. Scheduled and repository dispatch events remain where already supported.
+Concurrency groups use the workflow file name, event, and ref, so unrelated
+workflows cannot cancel one another even when they share a display name.
+
+Compilation, instrumented tests, coverage shards, packaging, and lifecycle
+checks retain their distinct coverage. The workflow security job enforces
+the trigger and concurrency policy. Queued or cancelled native jobs are not
+passing results.
+
 ## Hardware verification matrix
 
 | Area | Automated evidence | Manual evidence still needed |
