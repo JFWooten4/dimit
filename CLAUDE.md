@@ -2,7 +2,7 @@
 
 > **Build order is MVP-first (decided 2026-09-09).** Work goes in cycles C0…C7 defined in `docs/PLAN.md` §2, one PR each. C0–C6 have shipped (v0.1–v0.4): the display engine, PWM-Safe, presets, three languages, settings, scheduling, experimental DDC and release tooling. **C7 is free, open-source distribution through GitHub Releases and opt-in updates.** Every cycle starts with the prompt at the top of `docs/PLAN.md` §2, and every PR must satisfy `docs/PLAN.md` §3 and `.github/pull_request_template.md`.
 >
-> **Distribution decided 2026-09-10:** Dimit is **free and open source under the MIT licence**, copyright **2026 Azizullo Temirov**. Downloads come from [GitHub Releases](https://github.com/azakapro/dimit/releases), linked from the trilingual landing page at `https://azakapro.github.io/dimit/` (`docs/index.html`). Sparkle uses the appcast at `https://azakapro.github.io/dimit/appcast.xml`, served from the repository's `docs/` folder by GitHub Pages. §4 below and `docs/ARCHITECTURE.md` §4 define distribution and the network policy.
+> **Upstream distribution decided 2026-09-10:** Original Dimit is **free and open source under the MIT licence**, copyright **2026 Azizullo Temirov**. This modified fork is distributed under AGPL-3.0 (`LICENSE`), preserving the original MIT grant (`LICENSE-base`) and third-party notices (`Licenses/NOTICE.md`). Downloads come from [GitHub Releases](https://github.com/azakapro/dimit/releases), linked from the trilingual landing page at `https://azakapro.github.io/dimit/` (`docs/index.html`). Sparkle uses the appcast at `https://azakapro.github.io/dimit/appcast.xml`, served from the repository's `docs/` folder by GitHub Pages. §4 below and `docs/ARCHITECTURE.md` §4 define distribution and the network policy.
 >
 > **Project identity:** product name **Dimit**, bundle ID `app.dimit.mac`, author **Azizullo Temirov**.
 >
@@ -12,7 +12,7 @@
 
 ## 0. One-paragraph brief
 
-Build a native macOS menu-bar app that (1) warms the screen from 6500K down to a pure-red "0K" by rewriting the display gamma tables, (2) dims the screen in software, (3) offers a **PWM-Safe mode** that pins supported hardware backlights at 100% and does dimming in software, (4) manages connected displays, (5) ships in **Uzbek (Latin), Russian and English**, and (6) is **free and open source under MIT**, available from GitHub Releases or built from source. No accounts, no licence keys, no trial, no activation, no analytics, no telemetry, and no application server. Hardware support and capture limitations must be described against the evidence in `docs/QA.md`. Phase 2 is a Windows port with feature parity.
+Build a native macOS menu-bar app that (1) warms the screen from 6500K down to a pure-red "0K" by rewriting the display gamma tables, (2) dims the screen in software, (3) offers a **PWM-Safe mode** that pins supported hardware backlights at 100% and does dimming in software, (4) manages connected displays, (5) ships in **Uzbek (Latin), Russian and English**, and (6) is **free and open source** (MIT upstream, AGPL-3.0 for this fork), available from GitHub Releases or built from source. No accounts, no licence keys, no trial, no activation, no analytics, no telemetry, and no application server. Hardware support and capture limitations must be described against the evidence in `docs/QA.md`. Phase 2 is a Windows port with feature parity.
 
 ---
 
@@ -115,7 +115,7 @@ State machine per display: `off → pinning → pinned(verified) | unsupported |
 
 ## 4. Distribution
 
-**Dimit is free and open source under the MIT licence**, copyright **2026 Azizullo Temirov**. The root `LICENSE` contains the licence terms. See `docs/ARCHITECTURE.md` §4 for the distribution and update design.
+**This fork is free and open source under AGPL-3.0**. The root `LICENSE` contains the fork licence; the original MIT grant and copyright **2026 Azizullo Temirov** are preserved in `LICENSE-base`. See `docs/ARCHITECTURE.md` §4 for the distribution and update design.
 
 ### 4.1 Downloads and source
 

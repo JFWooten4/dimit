@@ -2,7 +2,7 @@
 
 Companion to `CLAUDE.md` (product rules and API-level detail) and `docs/PLAN.md` (schedule). This file describes the app architecture and distribution pipeline. Change it before changing code.
 
-**Scope (2026-09-10):** §1–§2 describe the display engine; §3 covers scheduling; §4 defines free MIT distribution and opt-in Sparkle updates; §9 covers the release pipeline; §10–§12 cover UI, testing and remaining engineering questions. Surviving section numbers are retained for code references. `docs/PLAN.md` tracks cycles C0–C7.
+**Scope (2026-09-10):** §1–§2 describe the display engine; §3 covers scheduling; §4 defines free distribution (MIT upstream, AGPL-3.0 for this fork) and opt-in Sparkle updates; §9 covers the release pipeline; §10–§12 cover UI, testing and remaining engineering questions. Surviving section numbers are retained for code references. `docs/PLAN.md` tracks cycles C0–C7.
 
 ## 1. System context
 
@@ -190,7 +190,7 @@ func target(at now: Date, phases: [SchedulePhase]) -> (warmthK: Double, brightne
 
 ## 4. Distribution and updates
 
-Dimit is **free and open source under the MIT licence**, copyright **2026 Azizullo Temirov**. The README is the product page. [GitHub Releases](https://github.com/azakapro/dimit/releases) distributes the DMG and the Sparkle ZIP; users can also build from source. No account, activation, licence key, feature gate or application server is required.
+This fork is **free and open source under AGPL-3.0**; the original MIT licence and copyright **2026 Azizullo Temirov** are preserved in `LICENSE-base`. See `Licenses/NOTICE.md` for third-party attribution. The README is the product page. [GitHub Releases](https://github.com/azakapro/dimit/releases) distributes the DMG and the Sparkle ZIP; users can also build from source. No account, activation, licence key, feature gate or application server is required.
 
 - **Sparkle is the only network-capable app feature.** `updateChecksEnabled` and `SUEnableAutomaticChecks` default to `false`. Automatic checks require explicit opt-in in onboarding or Settings. Choosing "Check for Updates…" explicitly consents to one check, without changing the automatic setting. Without either action, Sparkle must make no request; verify with a network monitor.
 - Feed: `SUFeedURL = https://azakapro.github.io/dimit/appcast.xml`. `scripts/make_appcast.sh` generates `docs/appcast.xml`; configure GitHub Pages to serve the repository's `docs/` folder. Keeping the small feed beside the release documentation makes changes reviewable without a second branch or a separate build pipeline. ZIP enclosure URLs point to GitHub Release assets, keeping binaries out of the repository.

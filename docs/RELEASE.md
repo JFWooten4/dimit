@@ -1,6 +1,12 @@
 # Releasing Dimit
 
-Dimit is free and open source under the MIT licence. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/azakapro/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
+This modified fork is free and open source under AGPL-3.0; the original upstream Dimit is MIT-licensed. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/azakapro/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
+
+## Licence and attribution gate (fork releases)
+
+Run `python3 scripts/check-licenses.py` and `python3 scripts/test-license-compliance.py`. CI additionally checks the actual resolved Swift package revisions and their complete notices. The build and packaging checks require the root licences and all third-party notices inside the signed app, ZIP, and DMG.
+
+Before distributing a fork binary, make the complete corresponding source for that exact release available under AGPL-3.0 section 6 (including the build and installation scripts and modifications). Identify the source tag/commit and its download location alongside each binary; verify that recipients can obtain it without charge when using network distribution. Preserve the original MIT grant in `LICENSE-base` and the notices in `Licenses/`. If the fork ever provides remote interaction with a modified program, review AGPL-3.0 section 13 separately. Automated checks do not establish legal compliance by themselves. The upstream release and appcast locations described below are not fork release locations; do not publish fork binaries through the upstream feed.
 
 ## 0. One-time setup
 
