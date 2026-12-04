@@ -23,7 +23,7 @@ dependencies, release tooling, or build output. Periphery uses the generated
 Dimit scheme so it can inspect compiler index data. The Homebrew formula
 installs the open-source Periphery 3.x version without an account or signing
 secrets; the installed version is printed in CI. SwiftLint and SwiftFormat
-versions are also logged; jscpd is pinned to 4.0.3.
+versions are also logged; jscpd is pinned to 5.4.0.
 
 To reproduce the checks, install the three macOS tools with Homebrew, run
 `bash scripts/bootstrap.sh`, and run the corresponding commands in

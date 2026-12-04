@@ -82,5 +82,5 @@ jobs:
       # No duplication threshold: reported clones require human review.
       - name: Scan Swift sources and tests for clones
         run: |
-          npx --yes jscpd@4.0.3 --format swift --min-lines 10 --min-tokens 70 \
+          npm exec --yes --package=jscpd@5.4.0 -- jscpd --format swift --min-lines 10 --min-tokens 70 \
             --reporters console Dimit DimitTests
