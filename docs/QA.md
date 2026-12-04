@@ -1,5 +1,7 @@
 # QA matrix
 
+See [automated CI and manual hardware verification](CI.md) for the current automated coverage, its limits, and the physical checks that still require manual evidence.
+
 One row per check per machine. Fill by hand; a PR that claims a check passed must have its row here. Dated rows preserve the evidence from that build, including Fallback mode before its removal; they do not claim that a later build was retested. Pending checks remain pending unless a later row explicitly closes them.
 
 ## Gamma spike (C0)
