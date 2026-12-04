@@ -1,0 +1,92 @@
+name: Release packaging
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: Verify ad-hoc Release packages
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DIMIT_SIGN_IDENTITY: ''
+      DIMIT_TEAM_ID: ''
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build and package with release scripts
+        run: |
+          xcodebuild -version
+          bash scripts/build.sh
+          bash scripts/build_dmg.sh
+
+      - name: Verify application, ZIP, and DMG
+        run: |
+          set -euo pipefail
+          source scripts/lib.sh
+          version=$(app_version "$APP")
+          build=$(app_build "$APP")
+          zip="$OUT/Dimit-$version.zip"
+          dmg="$OUT/Dimit-$version.dmg"
+          scratch=$(mktemp -d)
+          mounted=0
+          cleanup() {
+            if [ "$mounted" = 1 ]; then
+              hdiutil detach "$scratch/image" -quiet || hdiutil detach "$scratch/image" -force -quiet
+            fi
+            rm -rf "$scratch"
+          }
+          trap cleanup EXIT
+
+          verify_app() {
+            local bundle="$1" arch info entitlements
+            require_app "$bundle"
+            [ "$(app_version "$bundle")" = "$version" ]
+            [ "$(app_build "$bundle")" = "$build" ]
+            lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/Dimit"
+            codesign --verify --deep --strict --all-architectures "$bundle"
+            assert_release_signature "$bundle" adhoc
+            for arch in arm64 x86_64; do
+              info=$(codesign -d --arch "$arch" --verbose=4 "$bundle" 2>&1)
+              grep -q '^Signature=adhoc$' <<< "$info"
+              entitlements="$scratch/entitlements.plist"
+              codesign -d --arch "$arch" --entitlements - "$bundle" > "$entitlements"
+              if [ -s "$entitlements" ]; then
+                python3 -c 'import plistlib, sys; assert plistlib.load(open(sys.argv[1], "rb")) == {}, "Unexpected entitlements"' "$entitlements"
+              fi
+            done
+            cmp "$APP/Contents/MacOS/Dimit" "$bundle/Contents/MacOS/Dimit"
+          }
+
+          verify_app "$APP"
+          test -s "$zip"
+          unzip -tq "$zip"
+          mkdir "$scratch/zip"
+          ditto -x -k "$zip" "$scratch/zip"
+          verify_app "$scratch/zip/Dimit.app"
+
+          test -s "$dmg"
+          hdiutil verify "$dmg"
+          mkdir "$scratch/image"
+          hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$scratch/image" "$dmg"
+          mounted=1
+          verify_app "$scratch/image/Dimit.app"
+          [ -L "$scratch/image/Applications" ]
+          [ "$(readlink "$scratch/image/Applications")" = /Applications ]
+          test -s "$scratch/image/.background/dmg-background.png"
+          test -s "$scratch/image/.DS_Store"
