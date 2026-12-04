@@ -67,7 +67,7 @@ jobs:
       - name: Scan for unused Swift declarations
         run: |
           periphery scan --project Dimit.xcodeproj --schemes Dimit \
-            --format github-actions -- -destination 'platform=macOS'
+            --format github-actions --relative-results -- -destination 'platform=macOS'
 
   duplicate-code:
     name: Duplicate code
