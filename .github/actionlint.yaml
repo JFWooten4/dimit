@@ -1,0 +1,6 @@
+# Explicitly recognize native runner labels newer than the pinned actionlint release.
+self-hosted-runner:
+  labels:
+    - macos-15-intel
+    - macos-26
+    - macos-26-intel
