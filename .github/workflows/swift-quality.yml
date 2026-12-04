@@ -1,0 +1,86 @@
+name: Swift quality
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  repository_dispatch:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  style:
+    name: Swift style
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install lint tools
+        run: |
+          brew install swiftlint swiftformat
+          swiftlint version
+          swiftformat --version
+
+      # Report existing style debt without requiring a repository-wide rewrite.
+      - name: Report SwiftLint findings (advisory)
+        run: swiftlint lint Dimit DimitTests --lenient --reporter github-actions-logging
+
+      - name: Report SwiftFormat findings (advisory)
+        run: swiftformat Dimit DimitTests --lint --lenient --reporter github-actions-log
+
+      - name: Enforce duplicate-import rule
+        run: swiftlint lint Dimit DimitTests --only-rule duplicate_imports --strict --reporter github-actions-logging
+
+      - name: Enforce basic formatting
+        run: swiftformat Dimit DimitTests --lint --rules linebreakAtEndOfFile,trailingSpace --reporter github-actions-log
+
+  dead-code:
+    name: Dead code
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install open-source Periphery and generate project
+        run: |
+          brew install periphery
+          periphery version
+          bash scripts/bootstrap.sh
+
+      # Findings are advisory (no --strict), but build/scan errors fail the job.
+      - name: Scan for unused Swift declarations
+        run: |
+          periphery scan --project Dimit.xcodeproj --schemes Dimit \
+            --format github-actions -- -destination 'platform=macOS'
+
+  duplicate-code:
+    name: Duplicate code
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      # No duplication threshold: reported clones require human review.
+      - name: Scan Swift sources and tests for clones
+        run: |
+          npx --yes jscpd@4.0.3 --format swift --min-lines 10 --min-tokens 70 \
+            --reporters console Dimit DimitTests
