@@ -30,4 +30,6 @@ Provide English and flag unreviewed uz/ru with `state: needs_review`; only mark
 them `translated` after a fluent review. Do not silently machine-translate.
 Do not add dependencies, network calls, or permission prompts without discussion.
 
+For documentation changes, run the [documentation checks](docs/DOCUMENTATION.md).
+
 Contributions to this fork are made under [AGPL-3.0](LICENSE). Preserve the [original MIT licence and copyright](LICENSE-base) and [third-party notices](Licenses/NOTICE.md). Run `python3 scripts/check-licenses.py` and `python3 scripts/test-license-compliance.py` before changing a dependency or licence file.
