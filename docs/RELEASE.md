@@ -15,7 +15,7 @@ Developer ID signing and Sparkle archive signing are separate checks. Keep the e
 
 ### GitHub Pages
 
-Use **the `docs/` directory on `main`**, with `docs/.nojekyll` to serve files directly. It serves both `index.html` (the landing page) and `appcast.xml`. The landing page links to the fork’s release list. Appcast enclosures use version-specific release URLs (see §1). This keeps feed changes in the same reviewable history as the app, avoids a separate branch or deployment tool, and requires no dependency. Repository documentation in `docs/` is public too. No DMG or zip belongs in that directory.
+Use **the `docs/` directory on `main`**, with `docs/.nojekyll` to serve files directly. It serves both `index.html` (the landing page) and `appcast.xml`. The landing page currently directs Mac downloads to the original Dimit website. Appcast enclosures use version-specific release URLs (see §1). This keeps feed changes in the same reviewable history as the app, avoids a separate branch or deployment tool, and requires no dependency. Repository documentation in `docs/` is public too. No DMG or zip belongs in that directory.
 
 Configure **Settings → Pages → Build and deployment → Deploy from a branch → `main` → `/docs`** before distributing builds with signed updates enabled. The appcast URL is:
 

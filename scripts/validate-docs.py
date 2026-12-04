@@ -18,7 +18,7 @@ import yaml
 
 
 MARKDOWN = MarkdownIt("commonmark").enable("table")
-RELEASES = "https://github.com/JFWooten4/dimit/releases"
+ORIGINAL_WEBSITE = "https://azakapro.github.io/dimit/"
 
 
 class HTMLReferences(HTMLParser):
@@ -176,8 +176,8 @@ def consistency_errors(project, readme, contributing, landing):
     ):
         errors.append("Landing page minimum macOS version must match in all three languages")
     downloads = re.findall(r'<a class="cta" href="([^"]+)">', landing)
-    if RELEASES not in readme or downloads != [RELEASES] * 3:
-        errors.append("README and all three landing pages must link to the fork's releases")
+    if ORIGINAL_WEBSITE not in readme or downloads != [ORIGINAL_WEBSITE] * 3:
+        errors.append("README and all three landing pages must link to the original Dimit website")
     return errors
 
 
@@ -216,15 +216,15 @@ class ValidationTests(unittest.TestCase):
     def test_metadata_drift(self):
         project = {"targets": {"Dimit": {"deploymentTarget": "13.0"}},
                    "settings": {"base": {"SWIFT_VERSION": "5.0"}}}
-        readme = f"Requires **macOS 13 or later**. Swift 5 language mode. [Releases]({RELEASES})"
+        readme = f"Requires **macOS 13 or later**. Swift 5 language mode. [Releases]({ORIGINAL_WEBSITE})"
         contributing = "Swift 5 language mode"
         landing = ('<span class="req">macOS 13</span>'
-                   f'<a class="cta" href="{RELEASES}">Releases</a>') * 3
+                   f'<a class="cta" href="{ORIGINAL_WEBSITE}">Releases</a>') * 3
         self.assertEqual(consistency_errors(project, readme, contributing, landing), [])
         self.assertTrue(consistency_errors(project, readme.replace("macOS 13", "macOS 14"),
                                            contributing, landing))
         self.assertTrue(consistency_errors(project, readme, contributing,
-                                           landing.replace(RELEASES, "https://github.com/azakapro/dimit/releases", 1)))
+                                           landing.replace(ORIGINAL_WEBSITE, "https://github.com/JFWooten4/dimit/releases", 1)))
 
 
 def main():

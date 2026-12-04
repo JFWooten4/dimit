@@ -4,7 +4,7 @@ Thank you for trying it. This takes 15–20 minutes. Please do the steps in orde
 
 ## Install
 
-1. Download the DMG from [GitHub Releases](https://github.com/JFWooten4/dimit/releases), open it, and drag **Dimiit v2** to **Applications**.
+1. Open the DMG for the Dimiit v2 build under test and drag **Dimiit v2** to **Applications**.
 2. This beta is not yet notarized, so macOS will refuse to open it. Open **Terminal** (⌘Space, type Terminal) and paste:
    `xattr -dr com.apple.quarantine /Applications/Dimiit.app`
    then open Dimiit v2 normally. (The other route — System Settings → Privacy & Security → *Open Anyway* — also works but asks for your password. The old right-click → Open trick no longer works on recent macOS.)

@@ -18,8 +18,8 @@ presets, one ON/OFF button. English, Uzbek (Latin), and Russian.
 
 Dimiit v2 is a fork of Azizullo Temirov’s original [Dimit](https://github.com/azakapro/dimit).
 
-[View GitHub Releases](https://github.com/JFWooten4/dimit/releases),
-or [build it yourself](#how-to-build). Every feature is free: no accounts,
+[Download the original Dimit](https://azakapro.github.io/dimit/) or
+[build Dimiit v2 from source](#how-to-build). Every feature is free: no accounts,
 licence keys, activation, or telemetry.
 
 - **Warmth from 6500K to “0K”.** The display's gamma tables produce the tint;
@@ -53,20 +53,10 @@ Requires **macOS 13 or later**, on Apple silicon or Intel; the release build is
 universal. This is the deployment target, not a claim that every version has
 been tested. See the systems and limitations below.
 
-1. When available, download the DMG attached to a [GitHub Release](https://github.com/JFWooten4/dimit/releases).
-2. Open it and drag **Dimiit.app** into **Applications**.
-3. If the release notes say the build is **ad-hoc signed**, follow those notes.
-   For a trusted build from this repository, remove its quarantine flag in Terminal:
-
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/Dimiit.app
-   ```
-
-4. Open Dimiit v2 from Applications. Its icon appears in the menu bar, with no Dock icon.
-
-Follow the signing status in each release's notes; a future notarized release
-will not need the quarantine step. Quit an older running copy before installing
-an update. Full packaging instructions are in [docs/RELEASE.md](docs/RELEASE.md).
+For a ready-to-install download, use the [original Dimit website](https://azakapro.github.io/dimit/)
+and follow its installation instructions. To install the fork, [build Dimiit v2](#how-to-build)
+and move the resulting **Dimiit.app** into **Applications**. See the
+[release guide](docs/RELEASE.md) for signing and packaging.
 
 ## Tested systems
 
