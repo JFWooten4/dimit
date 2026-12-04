@@ -1,0 +1,74 @@
+name: Address Sanitizer
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  asan:
+    name: Dimit / Address Sanitizer
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Generate project
+        shell: bash
+        run: |
+          results="$RUNNER_TEMP/dimit-asan"
+          mkdir -p "$results"
+          xcodebuild -version 2>&1 | tee "$results/toolchain.log"
+          bash scripts/bootstrap.sh 2>&1 | tee "$results/bootstrap.log"
+
+      - name: Cache Swift packages
+        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf # v4.2.2
+        with:
+          path: ${{ runner.temp }}/dimit-source-packages
+          key: spm-${{ runner.os }}-${{ runner.arch }}-xcode26.3-${{ hashFiles('project.yml') }}
+
+      - name: Resolve Swift packages
+        shell: bash
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project Dimit.xcodeproj -scheme Dimit \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-source-packages" \
+            2>&1 | tee "$RUNNER_TEMP/dimit-asan/packages.log"
+
+      - name: Run DimitTests with Address Sanitizer
+        shell: bash
+        run: |
+          set -o pipefail
+          results="$RUNNER_TEMP/dimit-asan"
+          # Disable hardened runtime only for the instrumented test build.
+          xcodebuild test -project Dimit.xcodeproj -scheme Dimit \
+            -configuration Debug -destination 'platform=macOS' \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-source-packages" \
+            -derivedDataPath "$RUNNER_TEMP/dimit-asan-derived-data" \
+            -parallel-testing-enabled NO \
+            -enableAddressSanitizer YES -enableThreadSanitizer NO \
+            -resultBundlePath "$results/Dimit.xcresult" \
+            ENABLE_HARDENED_RUNTIME=NO 2>&1 | tee "$results/xcodebuild.log"
+
+      - name: Upload Address Sanitizer diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dimit-asan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dimit-asan/
+          if-no-files-found: error
+          retention-days: 14
