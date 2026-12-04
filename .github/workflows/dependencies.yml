@@ -1,0 +1,48 @@
+name: Dependencies
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  repository_dispatch:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolution:
+    name: Resolution
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Resolve independent SwiftPM and Xcode graphs
+        run: |
+          set -euo pipefail
+          swift package --package-path dependencies dump-package > "$RUNNER_TEMP/dimit-manifest.json"
+          swift package --package-path dependencies --scratch-path "$RUNNER_TEMP/dimit-swiftpm" --disable-dependency-cache resolve
+          bash scripts/bootstrap.sh
+          xcodebuild -resolvePackageDependencies -project Dimit.xcodeproj -scheme Dimit \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-xcode-packages" -disablePackageRepositoryCache
+          ruby scripts/check-dependencies.rb project.yml "$RUNNER_TEMP/dimit-manifest.json" \
+            dependencies/Package.resolved Dimit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+      - name: Replay locked resolution
+        run: |
+          set -euo pipefail
+          swift package --package-path dependencies --scratch-path "$RUNNER_TEMP/dimit-swiftpm" --disable-dependency-cache --force-resolved-versions resolve
+          xcodebuild -resolvePackageDependencies -project Dimit.xcodeproj -scheme Dimit \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-xcode-packages" \
+            -onlyUsePackageVersionsFromResolvedFile -disableAutomaticPackageResolution
+          ruby scripts/check-dependencies.rb project.yml "$RUNNER_TEMP/dimit-manifest.json" \
+            dependencies/Package.resolved Dimit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
