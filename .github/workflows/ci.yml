@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   test:
-    name: Dimit / Debug
+    name: "🌗"
     runs-on: macos-15
     timeout-minutes: 30
     env:
