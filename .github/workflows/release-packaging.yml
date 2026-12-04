@@ -58,7 +58,7 @@ jobs:
             require_app "$bundle"
             [ "$(app_version "$bundle")" = "$version" ]
             [ "$(app_build "$bundle")" = "$build" ]
-            lipo -verify_arch arm64 x86_64 "$bundle/Contents/MacOS/Dimit"
+            lipo "$bundle/Contents/MacOS/Dimit" -verify_arch arm64 x86_64
             codesign --verify --deep --strict --all-architectures "$bundle"
             assert_release_signature "$bundle" adhoc
             for arch in arm64 x86_64; do
