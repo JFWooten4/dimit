@@ -16,6 +16,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  configuration:
+    name: Configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate source configuration and resources
+        run: |
+          python3 scripts/test-validate-resources.py
+          python3 scripts/validate-resources.py
+
   resources:
     name: Resources
     runs-on: macos-15
@@ -27,11 +42,6 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-
-      - name: Validate source configuration and resources
-        run: |
-          python3 scripts/test-validate-resources.py
-          python3 scripts/validate-resources.py
 
       - name: Generate and validate Xcode project
         run: |
