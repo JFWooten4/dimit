@@ -1,6 +1,7 @@
 """Exercise real shell entry points in disposable repositories with fake tools.
 
-Run on macOS for the real /usr/libexec/PlistBuddy and system Bash.
+Run on Linux or macOS. On Linux, redirect only the absolute PlistBuddy path
+in the disposable copy to a fixture implementation; macOS uses the real tool.
 Native packaging and launch are covered separately by release-packaging.yml.
 No signing, keychain access, uploads, or Finder automation are performed here.
 """
@@ -30,6 +31,25 @@ class ShellScripts(unittest.TestCase):
         shutil.copy2(ROOT / "scripts/render_dmg_background.swift", scripts)
         self.bin = self.root / "bin"
         self.bin.mkdir()
+        # The production library uses an absolute macOS tool path. Only in
+        # the disposable Linux fixture, redirect it to an equivalent reader.
+        if not Path("/usr/libexec/PlistBuddy").is_file():
+            library = scripts / "lib.sh"
+            source = library.read_text(encoding="utf-8")
+            self.assertIn("/usr/libexec/PlistBuddy", source)
+            library.write_text(source.replace("/usr/libexec/PlistBuddy", "PlistBuddy"), encoding="utf-8")
+            buddy = self.bin / "PlistBuddy"
+            buddy.write_text(
+                "#!/usr/bin/python3\n"
+                "import plistlib, sys\n"
+                "assert len(sys.argv) == 4 and sys.argv[1] == '-c'\n"
+                "command, key = sys.argv[2].split(' :', 1)\n"
+                "assert command == 'Print'\n"
+                "with open(sys.argv[3], 'rb') as stream:\n"
+                "    print(plistlib.load(stream)[key])\n",
+                encoding="utf-8",
+            )
+            buddy.chmod(0o755)
         self.log = self.root / "calls"
         self.log.touch()
         self.home = self.root / "home"

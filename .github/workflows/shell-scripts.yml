@@ -17,13 +17,13 @@ concurrency:
 jobs:
   syntax:
     name: Syntax
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Parse tracked Bash scripts with macOS Bash
+      - name: Parse tracked Bash scripts
         shell: bash
         run: |
           set -euo pipefail
@@ -62,7 +62,7 @@ jobs:
 
   scripts:
     name: Scripts
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
