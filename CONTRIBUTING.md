@@ -40,5 +40,7 @@ library, so the localization gate runs independently of macOS build runners.
 Do not add dependencies, network calls, or permission prompts without discussion.
 
 For documentation changes, run the [documentation checks](docs/DOCUMENTATION.md).
+See [CI and local checks](docs/CI.md) for the full check inventory, diagnostic
+artifacts, and commands to reproduce checks before opening a pull request.
 
 Contributions are made under the project's [MIT licence](LICENSE).
