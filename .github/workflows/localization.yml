@@ -1,4 +1,4 @@
-name: "🌐"
+name: "🔤"
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
 jobs:
   localization:
     name: Localization
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -24,10 +24,7 @@ jobs:
         run: node scripts/validate-localization.mjs --self-test
       - name: Validate localization
         run: node scripts/validate-localization.mjs
-      - name: Lint localized property lists with Apple tooling
-        shell: bash
+      - name: Test and validate localized property lists
         run: |
-          git ls-files -z -- 'Dimit/Resources/*.lproj/*.strings' 'Dimit/Resources/*.lproj/*.stringsdict' 'Dimit/Resources/*.lproj/*.plist' |
-            while IFS= read -r -d '' path; do
-              plutil -lint -- "$path"
-            done
+          python3 scripts/validate-localized-plists.py --self-test
+          python3 scripts/validate-localized-plists.py

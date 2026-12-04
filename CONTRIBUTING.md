@@ -34,7 +34,8 @@ and inconsistent localized resource files or string keys. Existing Xcode-generat
 layout-format fallbacks and entries marked `needs_review` or `new` are reported
 without failing CI; they are not evidence of fluent review. Catalog variations
 are not currently supported by the validator and require extending its tests.
-On macOS, CI also checks localized property-list syntax with `plutil`.
+CI also validates localized XML and binary property lists with Python's standard
+library, so the localization gate runs independently of macOS build runners.
 
 Do not add dependencies, network calls, or permission prompts without discussion.
 
