@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: localization-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   localization:
     name: Localization
