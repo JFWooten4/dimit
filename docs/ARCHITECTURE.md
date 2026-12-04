@@ -197,7 +197,6 @@ Dimit v2 is a fork of Azizullo Temirov’s original [Dimit](https://github.com/a
 - Sparkle verifies each update's EdDSA signature. `SUPublicEDKey` belongs in Info.plist; the private signing key stays in the maintainer's login Keychain and is never committed. Sparkle and KeyboardShortcuts are the only external app dependencies, pre-approved by CLAUDE.md §2.
 - Upload the DMG and ZIP from the same built app to a GitHub Release before publishing the feed entry. Keep old assets available for existing appcast entries. Release instructions must state actual signing and notarization status; ad-hoc builds remain usable through the documented installation steps.
 - No accounts, analytics, telemetry, crash reporter, device identifier or email collection in the app. Logs use `os_log`; diagnostics are assembled locally and copied to the user's clipboard for review. The app never transmits them (CLAUDE.md §4.2).
-- Optional Buy Me a Coffee support belongs only in the README, buys no features, and has no app UI or network integration.
 
 ## 9. Release pipeline
 
