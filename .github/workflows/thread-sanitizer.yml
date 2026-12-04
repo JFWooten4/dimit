@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   tsan:
-    name: Dimit / Thread Sanitizer
+    name: TSan
     runs-on: macos-15
     timeout-minutes: 40
     env:

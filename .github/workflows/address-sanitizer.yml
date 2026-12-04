@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   asan:
-    name: Dimit / Address Sanitizer
+    name: ASan
     runs-on: macos-15
     timeout-minutes: 40
     env:

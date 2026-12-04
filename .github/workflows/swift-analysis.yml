@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   analysis:
-    name: Swift analysis and concurrency diagnostics
+    name: Analysis
     runs-on: macos-15
     timeout-minutes: 40
     env:

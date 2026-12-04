@@ -16,10 +16,63 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.groups.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate test groups
+        id: groups
+        run: |
+          python3 - <<'PY'
+          import collections
+          import json
+          import os
+          import pathlib
+          import re
+
+          groups = {
+              "State": "AppStateTests PersistenceTests PresetStoreTests StatePersistenceRegressionTests",
+              "Schedule": "LoginSessionClockTests ScheduleCoordinatorTests ScheduleEngineTests ScheduleTimezoneRegressionTests",
+              "Solar": "CityListTests SolarCalculatorTests",
+              "Display": "ApplierTests DDCTests DisplayCoordinatorTests DisplaySafetyRegressionTests",
+              "PWM": "PWMCallbackTests PWMRateLimitTests PWMSafeCoordinatorTests",
+              "Rendering": "DisplayMathRegressionTests GammaMathTests LayoutRenderTests RendererTests WarmthCurveTests",
+              "Utilities": "DiagnosticsBundleTests UpdateControllerTests ValueFormattingTests",
+          }
+          assigned = collections.Counter(
+              suite for suites in groups.values() for suite in suites.split()
+          )
+          discovered = collections.Counter(
+              suite
+              for path in pathlib.Path("DimitTests").rglob("*.swift")
+              for suite in re.findall(r"\bclass\s+(\w+)\s*:\s*XCTestCase\b", path.read_text())
+          )
+          if assigned != discovered or any(count != 1 for count in assigned.values()):
+              raise SystemExit(
+                  f"Update test groups: missing={discovered - assigned}, "
+                  f"unknown/duplicate={assigned - discovered}"
+              )
+          matrix = {"include": [
+              {"name": name, "classes": suites} for name, suites in groups.items()
+          ]}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("matrix=" + json.dumps(matrix, separators=(",", ":")), file=output)
+          PY
+
   test:
-    name: Test
+    name: ${{ matrix.name }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
@@ -45,10 +98,85 @@ jobs:
             -project Dimit.xcodeproj -scheme Dimit \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-source-packages"
 
-      - name: Run Dimit tests
+      - name: Run selected tests
+        id: tests
+        shell: bash
+        env:
+          TEST_CLASSES: ${{ matrix.classes }}
         run: |
+          mkdir -p "$RUNNER_TEMP/dimit-xctest"
+          read -r -a classes <<< "$TEST_CLASSES"
+          args=()
+          for suite in "${classes[@]}"; do
+            args+=("-only-testing:DimitTests/$suite")
+          done
           xcodebuild test -project Dimit.xcodeproj -scheme Dimit \
             -configuration Debug -destination 'platform=macOS' \
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-source-packages" \
             -derivedDataPath "$RUNNER_TEMP/dimit-derived-data" \
-            -parallel-testing-enabled NO
+            -parallel-testing-enabled NO -enableCodeCoverage YES \
+            -resultBundlePath "$RUNNER_TEMP/dimit-xctest/Dimit.xcresult" "${args[@]}"
+
+      - name: Generate coverage reports
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: |
+          results="$RUNNER_TEMP/dimit-xctest"
+          xcrun xccov view --report "$results/Dimit.xcresult" > "$results/coverage.txt"
+          xcrun xccov view --report --json "$results/Dimit.xcresult" > "$results/coverage.json"
+          {
+            echo '### ${{ matrix.name }} line coverage'
+            echo '```text'
+            cat "$results/coverage.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload XCTest diagnostics and coverage
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dimit-xctest-${{ matrix.name }}-${{ github.run_id }}
+          overwrite: true
+          path: ${{ runner.temp }}/dimit-xctest/
+          if-no-files-found: error
+          retention-days: 14
+
+  coverage:
+    name: Coverage
+    needs: [plan, test]
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - name: Download test results
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: dimit-xctest-*-${{ github.run_id }}
+          path: ${{ runner.temp }}/dimit-shards
+      - name: Combine coverage
+        shell: bash
+        env:
+          MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: |
+          results="$RUNNER_TEMP/dimit-coverage"
+          mkdir -p "$results"
+          shopt -s nullglob
+          bundles=("$RUNNER_TEMP"/dimit-shards/*/Dimit.xcresult)
+          expected=$(python3 -c 'import json, os; print(len(json.loads(os.environ["MATRIX"])["include"]))')
+          test "${#bundles[@]}" -eq "$expected"
+          xcrun xcresulttool merge "${bundles[@]}" --output-path "$results/Dimit.xcresult"
+          xcrun xccov view --report "$results/Dimit.xcresult" > "$results/coverage.txt"
+          xcrun xccov view --report --json "$results/Dimit.xcresult" > "$results/coverage.json"
+          {
+            echo '### Combined XCTest line coverage'
+            echo '```text'
+            cat "$results/coverage.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload combined coverage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dimit-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dimit-coverage/
+          if-no-files-found: error
+          retention-days: 14

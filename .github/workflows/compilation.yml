@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   compile:
-    name: Dimit / ${{ matrix.configuration }} / Xcode ${{ matrix.target.xcode }} / ${{ matrix.target.arch }}
+    name: ${{ matrix.configuration }}-${{ matrix.target.xcode }}-${{ matrix.target.arch }}
     runs-on: ${{ matrix.target.runner }}
     timeout-minutes: 30
     strategy:

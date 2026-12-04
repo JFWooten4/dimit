@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   package:
-    name: Verify ad-hoc Release packages
+    name: Packaging
     runs-on: macos-15
     timeout-minutes: 35
     env:
