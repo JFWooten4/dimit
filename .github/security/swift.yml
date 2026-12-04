@@ -1,0 +1,22 @@
+rules:
+  - id: swift-weak-digest
+    languages: [swift]
+    severity: ERROR
+    message: Review obsolete cryptographic digests; prefer SHA-256 or stronger for security-sensitive operations.
+    pattern-regex: '\b(?:CC_MD5|CC_SHA1|Insecure\.(?:MD5|SHA1)\.hash)\s*\('
+    metadata:
+      cwe: CWE-327
+  - id: swift-plaintext-url
+    languages: [swift]
+    severity: ERROR
+    message: Avoid constructing plaintext HTTP URLs; use HTTPS for network requests.
+    pattern-regex: '\bURL\s*\(\s*string\s*:\s*"http://'
+    metadata:
+      cwe: CWE-319
+  - id: swift-legacy-tls
+    languages: [swift]
+    severity: ERROR
+    message: Do not configure TLS 1.0 or 1.1; require TLS 1.2 or later.
+    pattern-regex: '\btlsMinimumSupportedProtocolVersion\s*=\s*\.(?:TLSv10|TLSv11)\b'
+    metadata:
+      cwe: CWE-327
