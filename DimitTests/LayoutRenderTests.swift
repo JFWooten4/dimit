@@ -273,21 +273,49 @@ final class LayoutRenderTests: XCTestCase {
         window.isReleasedWhenClosed = false
         window.contentView = hosting
         hosting.frame = CGRect(origin: .zero, size: size)
+        // SwiftUI does not necessarily publish accessibility descendants
+        // for a detached or never-ordered window. Exercise a real window
+        // and give AppKit a chance to finish its accessibility layout.
+        window.makeKeyAndOrderFront(nil)
+        defer {
+            window.orderOut(nil)
+            window.close()
+        }
         hosting.layoutSubtreeIfNeeded()
-        // No AXUIElement permission or external process is needed: inspect
-        // the same in-process AppKit elements that VoiceOver consumes.
-        defer { window.close() }
-        var nodes: [NSAccessibilityProtocol] = []
-        var visited = Set<ObjectIdentifier>()
-        func visit(_ object: Any) {
-            guard let node = object as? NSAccessibilityProtocol,
-                  visited.insert(ObjectIdentifier(node as AnyObject)).inserted else { return }
-            nodes.append(node)
-            for child in node.accessibilityChildren() ?? [] {
+        window.displayIfNeeded()
+
+        func collectNodes() -> [NSAccessibilityProtocol] {
+            var nodes: [NSAccessibilityProtocol] = []
+            var visited = Set<ObjectIdentifier>()
+            func visit(_ object: Any) {
+                guard let node = object as? NSAccessibilityProtocol,
+                      visited.insert(ObjectIdentifier(node as AnyObject)).inserted else { return }
+                nodes.append(node)
+                let children = node.accessibilityChildren() ?? []
+                for child in children {
+                    visit(child)
+                }
+                // AppKit can hide hosting/group containers from the
+                // accessibility hierarchy while exposing their descendants.
+                for child in NSAccessibilityUnignoredChildren(children) {
+                    visit(child)
+                }
+            }
+            visit(window)
+            visit(hosting)
+            for child in NSAccessibilityUnignoredChildren([hosting]) {
                 visit(child)
             }
+            return nodes
         }
-        visit(hosting)
+
+        let deadline = Date().addingTimeInterval(2)
+        var nodes = collectNodes()
+        while !nodes.contains(where: { $0.accessibilityRole() == .slider }), Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            hosting.layoutSubtreeIfNeeded()
+            nodes = collectNodes()
+        }
         inspect(nodes)
     }
 
