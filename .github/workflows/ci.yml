@@ -2,7 +2,7 @@ name: "🌗"
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: [main]
   repository_dispatch:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -119,12 +119,14 @@ jobs:
 
       - name: Generate coverage reports
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        env:
+          GROUP_NAME: ${{ matrix.name }}
         run: |
           results="$RUNNER_TEMP/dimit-xctest"
           xcrun xccov view --report "$results/Dimit.xcresult" > "$results/coverage.txt"
           xcrun xccov view --report --json "$results/Dimit.xcresult" > "$results/coverage.json"
           {
-            echo '### ${{ matrix.name }} line coverage'
+            printf '### %s line coverage\n' "$GROUP_NAME"
             echo '```text'
             cat "$results/coverage.txt"
             echo '```'

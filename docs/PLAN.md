@@ -8,7 +8,7 @@ Rewritten 2026-09-09 for MVP-first; **free, MIT-licensed distribution decided 20
 |---|---|
 | 2026-09-08 | Product name **Dimit**, bundle ID `app.dimit.mac`, author **Azizullo Temirov**. |
 | 2026-09-09 | MVP-first: cycles C0–C3 are the display engine and ship as a zip to beta testers before release infrastructure. |
-| 2026-09-10 | **Free and open source under MIT.** The README is the product page; downloads come from [GitHub Releases](https://github.com/azakapro/dimit/releases). Sparkle remains opt-in, using `https://azakapro.github.io/dimit/appcast.xml`, served from `docs/` on `main` through GitHub Pages. Optional [Buy Me a Coffee support](https://buymeacoffee.com/TODO_HANDLE) buys no features. No accounts, licence keys, trial, activation, telemetry or application server. The maintainer changes repository visibility after reviewing the conversion. |
+| 2026-09-10 | **Free and open source under MIT.** The README is the product page; downloads come from [GitHub Releases](https://github.com/azakapro/dimit/releases). Sparkle remains opt-in, using `https://azakapro.github.io/dimit/appcast.xml`, served from `docs/` on `main` through GitHub Pages. Optional Buy Me a Coffee support (placeholder handle at the time of this decision; see the README for the current link) buys no features. No accounts, licence keys, trial, activation, telemetry or application server. The maintainer changes repository visibility after reviewing the conversion. |
 
 ## 1. Versions
 

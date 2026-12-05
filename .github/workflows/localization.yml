@@ -1,0 +1,34 @@
+name: "🔤"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: localization-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  localization:
+    name: Localization
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test validator
+        run: node scripts/validate-localization.mjs --self-test
+      - name: Validate localization
+        run: node scripts/validate-localization.mjs
+      - name: Test and validate localized property lists
+        run: |
+          python3 scripts/validate-localized-plists.py --self-test
+          python3 scripts/validate-localized-plists.py
