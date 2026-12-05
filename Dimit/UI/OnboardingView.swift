@@ -13,8 +13,18 @@ struct OnboardingView: View {
     let restoreColours: () -> Void
     let finish: () -> Void
 
-    @State private var step = 0
+    @State private var step: Int
     private let stepCount = 3
+    private let windowHeight: CGFloat?
+
+    init(appState: AppState, restoreColours: @escaping () -> Void, finish: @escaping () -> Void,
+         initialStep: Int = 0, windowHeight: CGFloat? = 360) {
+        self.appState = appState
+        self.restoreColours = restoreColours
+        self.finish = finish
+        self._step = State(initialValue: initialStep)
+        self.windowHeight = windowHeight
+    }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -50,7 +60,7 @@ struct OnboardingView: View {
             }
         }
         .padding(32)
-        .frame(width: 460, height: 360)
+        .frame(width: 460, height: windowHeight)
         .environment(\.locale, appState.effectiveLocale)
     }
 
