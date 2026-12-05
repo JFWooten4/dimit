@@ -48,6 +48,13 @@ targets:
       - path: Dimit
         excludes:
           - Info.plist # referenced via INFOPLIST_FILE below, not as a copied resource
+      - path: LICENSE
+        buildPhase: resources
+      - path: LICENSE-base
+        buildPhase: resources
+      - path: Licenses
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: KeyboardShortcuts
       - package: Sparkle

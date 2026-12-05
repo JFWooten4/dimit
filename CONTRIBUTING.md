@@ -43,4 +43,4 @@ For documentation changes, run the [documentation checks](docs/DOCUMENTATION.md)
 See [CI and local checks](docs/CI.md) for the full check inventory, diagnostic
 artifacts, and commands to reproduce checks before opening a pull request.
 
-Contributions are made under the project's [MIT licence](LICENSE).
+Contributions to this fork are made under [AGPL-3.0](LICENSE). Preserve the [original MIT licence and copyright](LICENSE-base) and [third-party notices](Licenses/NOTICE.md). Run `python3 scripts/check-licenses.py` and `python3 scripts/test-license-compliance.py` before changing a dependency or licence file.
