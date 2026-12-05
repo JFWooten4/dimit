@@ -1,0 +1,43 @@
+name: "🔒"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install actionlint and YAML parser
+        run: |
+          GOBIN="$RUNNER_TEMP/actionlint-bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          sudo apt-get update
+          sudo apt-get install -y python3-yaml
+
+      - name: Validate workflow syntax and expressions
+        # Shell scripts have their own checks; this job checks Actions syntax and security.
+        run: '"$RUNNER_TEMP/actionlint-bin/actionlint" -color -shellcheck= -pyflakes='
+
+      - name: Test and enforce the security policy
+        run: |
+          /usr/bin/python3 scripts/test-workflow-security.py
+          /usr/bin/python3 scripts/workflow-security.py
+          /usr/bin/python3 scripts/test-ci-policy.py
+          /usr/bin/python3 scripts/ci-policy.py

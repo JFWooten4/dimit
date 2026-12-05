@@ -1,8 +1,8 @@
 # Security checks
 
-The lock workflow runs three independent, blocking checks on pushes and pull
-requests, by manual dispatch, and every Monday at 05:23 UTC on the default
-branch. The checks require no signing credentials, app entitlements, or
+The Security audits workflow runs three independent, blocking checks on pushes
+to main and pull requests targeting main, by manual or repository dispatch,
+and every Monday at 05:23 UTC on the default branch. The checks require no signing credentials, app entitlements, or
 paid security-scanning service.
 
 - **Secrets:** Gitleaks scans Git history reachable from the checked-out
