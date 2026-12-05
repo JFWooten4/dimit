@@ -28,8 +28,19 @@ signals, and launch, and test the relevant pure functions and real hardware.
 All app strings belong in `Localizable.xcstrings` with `en`, `uz`, and `ru`.
 Provide English and flag unreviewed uz/ru with `state: needs_review`; only mark
 them `translated` after a fluent review. Do not silently machine-translate.
+Run `node scripts/validate-localization.mjs` before submitting localization changes.
+The check rejects malformed catalogs, duplicate keys, absent or empty translations,
+and inconsistent localized resource files or string keys. Existing Xcode-generated
+layout-format fallbacks and entries marked `needs_review` or `new` are reported
+without failing CI; they are not evidence of fluent review. Catalog variations
+are not currently supported by the validator and require extending its tests.
+CI also validates localized XML and binary property lists with Python's standard
+library, so the localization gate runs independently of macOS build runners.
+
 Do not add dependencies, network calls, or permission prompts without discussion.
 
 For documentation changes, run the [documentation checks](docs/DOCUMENTATION.md).
+See [CI and local checks](docs/CI.md) for the full check inventory, diagnostic
+artifacts, and commands to reproduce checks before opening a pull request.
 
 Contributions to this fork are made under [AGPL-3.0](LICENSE). Preserve the [original MIT licence and copyright](LICENSE-base) and [third-party notices](Licenses/NOTICE.md). Run `python3 scripts/check-licenses.py` and `python3 scripts/test-license-compliance.py` before changing a dependency or licence file.

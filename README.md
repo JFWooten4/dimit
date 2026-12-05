@@ -2,6 +2,15 @@
 
 # Dimit
 
+[![XCTest](https://github.com/JFWooten4/dimit/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/ci.yml)
+[![Compilation](https://github.com/JFWooten4/dimit/actions/workflows/compilation.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/compilation.yml)
+[![Resources](https://github.com/JFWooten4/dimit/actions/workflows/resources.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/resources.yml)
+[![Documentation](https://github.com/JFWooten4/dimit/actions/workflows/documentation.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/documentation.yml)
+[![Workflow security](https://github.com/JFWooten4/dimit/actions/workflows/workflow-security.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/workflow-security.yml)
+[![CI report](https://github.com/JFWooten4/dimit/actions/workflows/ci-report.yml/badge.svg?branch=main&event=push)](https://github.com/JFWooten4/dimit/actions/workflows/ci-report.yml)
+
+See [CI and local checks](docs/CI.md) for all workflows, reports, and reproduction commands.
+
 **This fork is free and open source under AGPL-3.0.** Dimit is a native macOS menu-bar
 app that warms your screen down to pure red, dims it in software, and offers a
 PWM-Safe mode that holds supported backlights at 100%. Two sliders, three

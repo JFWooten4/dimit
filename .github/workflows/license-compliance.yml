@@ -2,7 +2,7 @@ name: ⚖️ License compliance
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: license-compliance-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
