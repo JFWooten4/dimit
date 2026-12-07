@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Regression fixtures for the offline website validator."""
-import base64
 from pathlib import Path
 import runpy
 import struct
@@ -10,9 +9,6 @@ import zlib
 
 validate = runpy.run_path(str(Path(__file__).with_name("validate-website.py")))["validate"]
 PAGE = '<!DOCTYPE html><html lang="en"><head><title>Dimit</title></head><body><h1 id="top">Dimit</h1><a href="#top">Top</a><img src="image.png" alt="Dimit"><button>Copy</button></body></html>'
-FEED = '<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><title>Dimit</title><link>https://github.com/azakapro/dimit/releases</link><description>Updates</description>{}</channel></rss>'
-SIGNATURE = base64.b64encode(bytes(64)).decode()
-ITEM = f'<item><sparkle:version>1</sparkle:version><sparkle:shortVersionString>1.0</sparkle:shortVersionString><enclosure url="https://github.com/azakapro/dimit/releases/download/v1.0/Dimit-1.0.zip" length="42" sparkle:edSignature="{SIGNATURE}"/></item>'
 
 
 def chunk(kind, content):
@@ -33,16 +29,13 @@ class WebsiteTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.write(PAGE, FEED.format(""))
+        self.write(PAGE)
         (self.root / "image.png").write_bytes(PNG)
 
-    def write(self, page, feed):
+    def write(self, page):
         (self.root / "index.html").write_text(page, encoding="utf-8")
-        (self.root / "appcast.xml").write_text(feed, encoding="utf-8")
 
-    def test_valid_empty_and_signed_feed(self):
-        self.assertEqual(validate(self.root), [])
-        self.write(PAGE, FEED.format(ITEM))
+    def test_valid_page(self):
         self.assertEqual(validate(self.root), [])
 
     def test_html_accessibility_and_links(self):
@@ -59,15 +52,15 @@ class WebsiteTests(unittest.TestCase):
         ]
         for page, expected in cases:
             with self.subTest(expected=expected):
-                self.write(page, FEED.format(""))
+                self.write(page)
                 self.assertIn(expected, "\n".join(validate(self.root)))
 
     def test_same_site_absolute_resource(self):
-        self.write(PAGE.replace("image.png", "https://azakapro.github.io/dimit/image.png"), FEED.format(""))
+        self.write(PAGE.replace("image.png", "https://jfwooten4.github.io/dimit/image.png"))
         self.assertEqual(validate(self.root), [])
 
     def test_external_link_not_fetched(self):
-        self.write(PAGE.replace("#top", "https://example.invalid/no-network"), FEED.format(""))
+        self.write(PAGE.replace("#top", "https://example.invalid/no-network"))
         self.assertEqual(validate(self.root), [])
 
     def test_corrupt_image(self):
@@ -79,32 +72,16 @@ class WebsiteTests(unittest.TestCase):
         images.mkdir()
         screenshot = images / "popover-off.png"
         screenshot.write_bytes(JPEG)
-        self.write(PAGE.replace("image.png", "images/popover-off.png"), FEED.format(""))
+        self.write(PAGE.replace("image.png", "images/popover-off.png"))
         self.assertEqual(validate(self.root), [])
         screenshot.write_bytes(JPEG[:-1])
         self.assertIn("JPEG", "\n".join(validate(self.root)))
-        self.write(PAGE, FEED.format(""))
+        self.write(PAGE)
         (self.root / "image.png").write_bytes(JPEG)
         self.assertIn("invalid PNG signature", "\n".join(validate(self.root)))
         (self.root / "image.jpg").write_bytes(JPEG)
-        self.write(PAGE.replace("image.png", "image.jpg"), FEED.format(""))
+        self.write(PAGE.replace("image.png", "image.jpg"))
         self.assertEqual(validate(self.root), [])
-
-    def test_bad_appcasts(self):
-        cases = [
-            (FEED.format(ITEM)[:-1], "appcast.xml"),
-            (FEED.format(ITEM + ITEM), "duplicate Sparkle"),
-            (FEED.format(ITEM.replace('length="42"', 'length="0"')), "enclosure length"),
-            (FEED.format(ITEM.replace(SIGNATURE, "AAAA")), "EdDSA signature"),
-            (FEED.format(ITEM.replace("Dimit-1.0.zip", "latest.zip")), "immutable archive URL"),
-            (FEED.format(ITEM.replace("<sparkle:version>1", "<sparkle:version>abc")), "version/build"),
-            ("<!DOCTYPE rss>" + FEED.format(""), "DTD"),
-        ]
-        for feed, expected in cases:
-            with self.subTest(expected=expected):
-                self.write(PAGE, feed)
-                self.assertIn(expected, "\n".join(validate(self.root)))
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
 
 Companion to `CLAUDE.md` (product rules and API-level detail) and `docs/PLAN.md` (schedule). This file describes the app architecture and distribution pipeline. Change it before changing code.
 
-**Scope (2026-09-10):** §1–§2 describe the display engine; §3 covers scheduling; §4 defines free MIT distribution and opt-in Sparkle updates; §9 covers the release pipeline; §10–§12 cover UI, testing and remaining engineering questions. Surviving section numbers are retained for code references. `docs/PLAN.md` tracks cycles C0–C7.
+**Scope (2026-09-10):** §1–§2 describe the display engine; §3 covers scheduling; §4 defines free MIT distribution and opt-in Git source updates; §9 covers the release pipeline; §10–§12 cover UI, testing and remaining engineering questions. Surviving section numbers are retained for code references. `docs/PLAN.md` tracks cycles C0–C7.
 
 ## 1. System context
 
@@ -14,14 +14,14 @@ flowchart LR
         Render --> Gamma[GammaController]
         Render --> Bright[BrightnessController]
         Render --> Overlay[OverlayDimmer]
-        State --> Upd["Sparkle updater (opt-in, off by default)"]
+        State --> Upd["Git updater (opt-in, off by default)"]
     end
-    Upd -. "HTTPS after automatic opt-in or explicit manual check" .-> Feed["GitHub Pages: appcast.xml"]
-    Upd -. "EdDSA-verified update" .-> Releases["GitHub Releases: DMG + ZIP"]
+    Upd -. "HTTPS after automatic opt-in or explicit manual check" .-> Feed["Tracked Git branch"]
+    Upd -. "Confirmed local build" .-> Releases["Installed application"]
     Reader["README: install or build from source"] --> Releases
 ```
 
-Network policy: **the app makes no request by default**. Sparkle may fetch the GitHub Pages appcast and release assets only after automatic-check opt-in or an explicit one-off manual check (§4). No activation calls, analytics or telemetry; no application server.
+Network policy: **the app makes no request by default**. Git fetch runs after automatic opt-in or an explicit check.
 
 ## 2. App module map and layering
 
@@ -153,7 +153,6 @@ One `NSWindow` per screen, created lazily, keyed by display UUID. Properties fro
 |---|---|---|
 | `AppState` (everything user-visible) | `UserDefaults.standard`, JSON blob, written 250 ms after the last change | `state.v1` |
 | Gamma baselines | memory only, never persisted (stale baselines would bake a tint in) | |
-| Sparkle's own bookkeeping (last check date, skipped version) | `UserDefaults.standard`, written by Sparkle itself | `SU*` keys |
 | Logs | `os_log`, subsystem `app.dimit.mac`; the last 200 lines are read back through `OSLogStore` for diagnostics | |
 
 The installed app uses no Keychain secret or persistent install identifier (§4). The release-signing key belongs only on the maintainer's build machine.
@@ -190,24 +189,23 @@ func target(at now: Date, phases: [SchedulePhase]) -> (warmthK: Double, brightne
 
 ## 4. Distribution and updates
 
-Dimit is **free and open source under the MIT license**, copyright **2026 Azizullo Temirov**. The README is the product page. [GitHub Releases](https://github.com/JFWooten4/dimit/releases) distributes the DMG and the Sparkle ZIP; users can also build from source. No account, activation, license key, feature gate or application server is required.
-
-- **Sparkle is the only network-capable app feature.** `updateChecksEnabled` and `SUEnableAutomaticChecks` default to `false`. Automatic checks require explicit opt-in in onboarding or Settings. Choosing "Check for Updates…" explicitly consents to one check, without changing the automatic setting. Without either action, Sparkle must make no request; verify with a network monitor.
-- Feed: `SUFeedURL = https://jfwooten4.github.io/dimit/appcast.xml`. `scripts/make_appcast.sh` generates `docs/appcast.xml`; configure GitHub Pages to serve the repository's `docs/` folder. Keeping the small feed beside the release documentation makes changes reviewable without a second branch or a separate build pipeline. ZIP enclosure URLs point to GitHub Release assets, keeping binaries out of the repository.
-- Sparkle verifies each update's EdDSA signature. `SUPublicEDKey` is injected into Info.plist from `DIMIT_SPARKLE_PUBLIC_KEY` at release build time; builds without a configured public key cannot check for updates; the private signing key stays in the maintainer's login Keychain and is never committed. Sparkle and KeyboardShortcuts are the only external app dependencies, pre-approved by CLAUDE.md §2.
-- Upload the DMG and ZIP from the same built app to a GitHub Release before publishing the feed entry. Keep old assets available for existing appcast entries. Release instructions must state actual signing and notarization status; ad-hoc builds remain usable through the documented installation steps.
-- No accounts, analytics, telemetry, crash reporter, device identifier or email collection in the app. Logs use `os_log`; diagnostics are assembled locally and copied to the user's clipboard for review. The app never transmits them (CLAUDE.md §4.2).
-- Optional Buy Me a Coffee support belongs only in the README, buys no features, and has no app UI or network integration.
+Dimit remains free and open source. Optional DMG and ZIP downloads are
+available through [GitHub Releases](https://github.com/JFWooten4/dimit/releases).
+The app checks the user-selected trusted Git checkout's tracked branch only on
+explicit request or hourly opt-in checks. Installation always requires consent.
+The installed revision is embedded at build time. The updater refuses dirty or
+diverged branches, stages a separate worktree build, fast-forwards the clone,
+and replaces and relaunches the app after a smoke test. No feed or update
+signing key is required. See [release instructions](RELEASE.md).
 
 ## 9. Release pipeline
 
 As built in C6 (`docs/RELEASE.md` is the step-by-step):
 
 1. `scripts/build.sh` — `xcodebuild archive` + export with the Developer ID when `DIMIT_SIGN_IDENTITY`/`DIMIT_TEAM_ID` are set, ad-hoc otherwise; universal; hardened runtime; fails the build if the app carries any entitlement. Regenerates the Xcode project first. Emits `Dimit.app` and a `.zip`.
-2. `scripts/notarize.sh` — in this order, because the ticket has to be on the app before it is sealed into an image: notarize + staple the app → re-zip it for Sparkle → `scripts/build_dmg.sh` from the stapled app → notarize + staple the DMG. Refuses ad-hoc builds.
+2. `scripts/notarize.sh` — in this order, because the ticket has to be on the app before it is sealed into an image: notarize + staple the app → re-zip it for distribution → `scripts/build_dmg.sh` from the stapled app → notarize + staple the DMG. Refuses ad-hoc builds.
 3. `scripts/build_dmg.sh` — `hdiutil` image with an Applications symlink, mounted and checked after creation (contents, signature). No `create-dmg`, no background: cosmetics don't justify a dependency (CLAUDE.md §7 "As built in C6").
-4. `scripts/make_appcast.sh` — Sparkle `generate_appcast` with the EdDSA private key from the Keychain; output `docs/appcast.xml`, with enclosure URLs pointing to GitHub Release ZIP assets.
-5. Attach the DMG and ZIP to the GitHub Release, verify the asset URLs, then publish `docs/appcast.xml` through GitHub Pages (§4). Until notarization is available, disclose that limitation in the release notes and README.
+4. Optionally attach the DMG and ZIP to GitHub Releases.
 6. Version `MAJOR.MINOR`; build number = UTC `YYYYMMDDHHMM`, generated by `build.sh` and read back from the built app by every later step (never from `project.yml`, so a premature bump can't mislabel an artifact). Tag `vX.Y`. GitHub Releases is the public download source.
 
 The release scripts share `scripts/lib.sh` (output directory, version lookup, signature checks).
@@ -241,7 +239,7 @@ Typography: SF Pro, values in SF Mono for the two numbers so they do not jitter.
 - **Language override applies live, without relaunch.** CLAUDE.md §5 says "set Bundle on relaunch"; instead `AppState.effectiveLocale` is applied with `.environment(\.locale, …)` at every SwiftUI root (popover, settings, onboarding), which is how `Text` resolves String Catalog lookups. AppKit surfaces (right-click menu, window titles, toast) go through `AppState.localized(_:)`, which sets the resource's locale before `String(localized:)`. Verified by rendering all three surfaces off-screen in en/uz/ru (`DimitTests/LayoutRenderTests`).
 - **Onboarding completion is recorded on "Get Started" or a user-initiated close only** (`windowShouldClose`), never on app termination — first found by a probe where SIGTERM during step 1 marked the intro as done.
 - **Launch at login has no persisted mirror.** `SMAppService.mainApp.status` is the source of truth (survives reboot, visible in System Settings); `LaunchAtLogin` is a thin wrapper so the toggle has one testable surface.
-- **`updateChecksEnabled` was introduced as a stored preference in C4.** C7 connects it to Sparkle; it defaults to off (CLAUDE.md §1.2 opt-in).
+- **`updateChecksEnabled` was introduced as a stored preference in C4.** The source updater uses it; it defaults to off (CLAUDE.md §1.2 opt-in).
 - **Global hotkeys** are `KeyboardShortcuts` (pre-approved in CLAUDE.md §2), Carbon `RegisterEventHotKey` underneath — no Accessibility or Input Monitoring prompt. The handlers are one-line calls into `AppState` (`cycleToNextPreset`, `adjustWarmth`, `adjustBrightness`), which is where the logic and the tests are; the registration layer itself has no fake to inject and is deliberately untested.
 
 ## 11. Testing strategy

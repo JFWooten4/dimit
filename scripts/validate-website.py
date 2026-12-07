@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
 """Offline validation of the GitHub Pages source, not a deployment."""
 import argparse
-import base64
-import binascii
 from html.parser import HTMLParser
 from pathlib import Path
 import re
 import struct
 import sys
 from urllib.parse import unquote, urlsplit
-import xml.etree.ElementTree as ET
 import zlib
 
-SITE = "azakapro.github.io"
+SITE = "jfwooten4.github.io"
 PREFIX = "/dimit/"
-SPARKLE = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
-RELEASES = "https://github.com/azakapro/dimit/releases"
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 
 
@@ -252,54 +247,6 @@ def check_image(root, target):
         raise ValueError(f"unsupported local image format: {target.name}")
 
 
-def check_appcast(path):
-    data = path.read_bytes()
-    if re.search(rb"<!\s*(?:DOCTYPE|ENTITY)\b", data, re.I):
-        raise ValueError("appcast must not contain a DTD or entity declaration")
-    root = ET.fromstring(data)
-    channels = root.findall("channel")
-    if root.tag != "rss" or root.get("version") != "2.0" or len(channels) != 1:
-        raise ValueError("expected RSS 2.0 with one channel")
-    channel = channels[0]
-    for field in ("title", "link", "description"):
-        if len(channel.findall(field)) != 1 or not (channel.findtext(field) or "").strip():
-            raise ValueError(f"missing or duplicate channel {field}")
-    if channel.findtext("link") != RELEASES:
-        raise ValueError("unexpected channel release URL")
-    builds = set()
-    versions = set()
-    for item in channel.findall("item"):
-        enclosures = item.findall("enclosure")
-        if len(enclosures) != 1 or item.find(SPARKLE + "deltas") is not None:
-            raise ValueError("expected one full archive and no deltas per item")
-        enclosure = enclosures[0]
-
-        def field(name):
-            elements = item.findall(SPARKLE + name)
-            attribute = enclosure.get(SPARKLE + name)
-            if len(elements) > 1 or (elements and attribute is not None and elements[0].text != attribute):
-                raise ValueError(f"conflicting Sparkle {name}")
-            return (elements[0].text if elements else attribute) or ""
-
-        build = field("version")
-        version = field("shortVersionString")
-        if not re.fullmatch(r"[0-9]+", build) or not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", version):
-            raise ValueError("invalid Sparkle version/build")
-        if int(build) in builds or version in versions:
-            raise ValueError("duplicate Sparkle build or release version")
-        builds.add(int(build))
-        versions.add(version)
-        expected = f"{RELEASES}/download/v{version}/Dimit-{version}.zip"
-        if enclosure.get("url") != expected:
-            raise ValueError(f"expected immutable archive URL: {expected}")
-        length = enclosure.get("length", "")
-        if not re.fullmatch(r"[0-9]+", length) or int(length) <= 0:
-            raise ValueError("invalid enclosure length")
-        signature = enclosure.get(SPARKLE + "edSignature", "")
-        if len(base64.b64decode(signature, validate=True)) != 64:
-            raise ValueError("missing or invalid EdDSA signature")
-
-
 def validate(root):
     root = root.resolve()
     errors = []
@@ -328,10 +275,6 @@ def validate(root):
                     checked_images.add(target)
             except (ValueError, OSError, zlib.error) as error:
                 errors.append(f"{page.path}:{line}: {error}")
-    try:
-        check_appcast(root / "appcast.xml")
-    except (ValueError, OSError, ET.ParseError, binascii.Error) as error:
-        errors.append(f"appcast.xml: {error}")
     return errors
 
 
@@ -343,4 +286,4 @@ if __name__ == "__main__":
     if errors:
         print("\n".join(errors), file=sys.stderr)
         sys.exit(1)
-    print("Website and appcast validation passed.")
+    print("Website validation passed.")

@@ -40,10 +40,11 @@ license keys, activation, or telemetry.
   and launch restore the gamma tables; restoration on relaunch also handles a
   force-killed process.
 
-The app makes no network requests unless you enable automatic updates or
-explicitly choose **Check for Updates…**. Sparkle uses the
-[GitHub Pages appcast](https://jfwooten4.github.io/dimit/appcast.xml) and release
-assets for updates. Automatic checks are off by default. Fork builds without a configured Sparkle public key cannot check for updates. No Accessibility,
+The app makes no network requests unless you enable automatic update checks or
+choose **Check for Updates…**. Select your trusted local Git checkout once;
+Dimit checks its tracked branch, offers to build a new revision, and restarts
+after installation. No editor needs to be open. Automatic checks are off by
+default; Xcode and XcodeGen are required for source updates. No Accessibility,
 Screen Recording, or administrator permission is required; Location is requested
 only when you press **Use my location**.
 
@@ -126,9 +127,7 @@ app and verifies that the artifact launches and exits cleanly. The result is
 For local debugging, open `Dimit.xcodeproj` and run the Dimit scheme.
 
 `Dimit.xcodeproj` is generated and gitignored: edit `project.yml`, then re-run
-bootstrap. The two existing Swift packages are pinned:
-[KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) and
-[Sparkle](https://github.com/sparkle-project/Sparkle).
+bootstrap. The KeyboardShortcuts Swift package is pinned for reproducible builds.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md), [the engineering spec](CLAUDE.md), and
 [the architecture](docs/ARCHITECTURE.md) before changing display code. On a new

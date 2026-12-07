@@ -50,10 +50,6 @@ jobs:
                 # Public variables are consumed by scripts sourcing this library.
                 shellcheck -x -P . --exclude=SC2034 "$script"
                 ;;
-              scripts/make_appcast.sh)
-                # Existing DerivedData candidates are listed in modification-time order.
-                shellcheck -x -P . --exclude=SC2012 "$script"
-                ;;
               *)
                 shellcheck -x -P . "$script"
                 ;;

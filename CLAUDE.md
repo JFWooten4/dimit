@@ -2,7 +2,7 @@
 
 > **Build order is MVP-first (decided 2026-09-09).** Work goes in cycles C0…C7 defined in `docs/PLAN.md` §2, one PR each. C0–C6 have shipped (v0.1–v0.4): the display engine, PWM-Safe, presets, three languages, settings, scheduling, experimental DDC and release tooling. **C7 is free, open-source distribution through GitHub Releases and opt-in updates.** Every cycle starts with the prompt at the top of `docs/PLAN.md` §2, and every PR must satisfy `docs/PLAN.md` §3 and `.github/pull_request_template.md`.
 >
-> **Distribution decided 2026-09-10:** Dimit is **free and open source under the MIT license**, copyright **2026 Azizullo Temirov**. Downloads come from [GitHub Releases](https://github.com/JFWooten4/dimit/releases), linked from the trilingual landing page at `https://jfwooten4.github.io/dimit/` (`docs/index.html`). Sparkle uses the appcast at `https://jfwooten4.github.io/dimit/appcast.xml`, served from the repository's `docs/` folder by GitHub Pages. §4 below and `docs/ARCHITECTURE.md` §4 define distribution and the network policy.
+> **Distribution decided 2026-09-10:** Dimit is **free and open source under the MIT license**, copyright **2026 Azizullo Temirov**. Downloads come from [GitHub Releases](https://github.com/JFWooten4/dimit/releases), linked from the trilingual landing page at `https://jfwooten4.github.io/dimit/` (`docs/index.html`). The Git source updater replaces the former feed. §4 below and `docs/ARCHITECTURE.md` §4 define distribution and the network policy.
 >
 > **Project identity:** product name **Dimit**, bundle ID `app.dimit.mac`, author **Azizullo Temirov**.
 >
@@ -19,7 +19,7 @@ Build a native macOS menu-bar app that (1) warms the screen from 6500K down to a
 ## 1. Non-negotiable product rules
 
 1. **Two sliders, three presets, one button.** Warmth (6500K→0K), Brightness (100%→10%), presets DAY/EVENING/NIGHT, a big ON/OFF ("ZAP") button. Anything else lives behind a Settings gear.
-2. **Zero network traffic by default.** The only exception is Sparkle updates: automatic checks are opt-in and default off; choosing "Check for Updates…" explicitly consents to a one-off check without enabling automatic checks. Without either action there are no requests. No crash reporters, no analytics SDKs, no activation calls, no "phone home" of any kind.
+2. **Zero network traffic by default.** The only exception is Git source updates: automatic checks are opt-in and default off; choosing "Check for Updates…" explicitly consents to a one-off check without enabling automatic checks. Without either action there are no requests. No crash reporters, no analytics SDKs, no activation calls, no "phone home" of any kind.
 3. **No accounts, no license keys, no trial.** Every copy is identical and fully functional forever. No code may gate a feature on payment (§4).
 4. **Screenshots, screen recordings and screen-shares must not be tinted.** Gamma tables satisfy this; the Extreme-Dim overlay window must set `sharingType = .none`.
 5. **Never require Accessibility, Screen Recording or admin.** (We will use private frameworks via `dlopen`; that is allowed outside the App Store. We are **not** an App Store app.)
@@ -33,8 +33,8 @@ Build a native macOS menu-bar app that (1) warms the screen from 6500K down to a
 
 - **Language/UI:** Swift 5.10+, AppKit for the menu-bar item + `NSPopover`, SwiftUI for the popover content and Settings window. Minimum **macOS 13 Ventura**. Universal binary (arm64 + x86_64).
 - **Identity:** product name `Dimit`, bundle ID `app.dimit.mac`, both as constants in `Config.swift` (`PRODUCT_NAME`, `PRODUCT_BUNDLE_ID`). Menu-bar name "Dimit".
-- **Build:** Xcode 26 or newer (whatever runs on the dev machine's macOS 27 beta; download from developer.apple.com, not the App Store). Swift 6 toolchain with **Swift 5 language mode** to avoid strict-concurrency churn in AppKit code. Swift Package Manager only (no CocoaPods). Dependencies allowed: `sparkle-project/Sparkle` (updates), `sindresorhus/KeyboardShortcuts` (global hotkey), `sindresorhus/LaunchAtLogin-Modern` or `SMAppService` directly. Nothing else without asking.
-- **No application server.** GitHub Releases hosts release artifacts and GitHub Pages serves the static Sparkle appcast; no backend, database or authentication service (§4).
+- **Build:** Xcode 26 or newer (whatever runs on the dev machine's macOS 27 beta; download from developer.apple.com, not the App Store). Swift 6 toolchain with **Swift 5 language mode** to avoid strict-concurrency churn in AppKit code. Swift Package Manager only (no CocoaPods). Dependencies allowed: `sindresorhus/KeyboardShortcuts` (global hotkey), `sindresorhus/LaunchAtLogin-Modern` or `SMAppService` directly. Nothing else without asking.
+- **No application server.** GitHub Releases can host optional release artifacts; updates use the local Git checkout; no backend, database or authentication service (§4).
 - **Product page:** `docs/index.html`, one self-contained trilingual page served by GitHub Pages at `https://jfwooten4.github.io/dimit/` — no framework, no build step, no dependency. It is the link to share; the README is the page for developers. Release artifacts live in GitHub Releases (`docs/ARCHITECTURE.md` §4).
 - **Windows (phase 2):** C++20 / Win32, no frameworks, folder `windows/`. Spec in §11.
 
@@ -53,8 +53,8 @@ dimit/
     Resources/      Localizable.xcstrings, Assets.xcassets, Studies.md
     Support/        Logger.swift, DiagnosticsBundle.swift, Persistence.swift
   DimitTests/       WarmthCurveTests, ScheduleEngineTests, GammaMathTests, DDCTests, …
-  scripts/          bootstrap.sh, build_dmg.sh, notarize.sh, make_appcast.sh
-  docs/             index.html (landing page), appcast.xml, ARCHITECTURE.md, PLAN.md, QA.md, RELEASE.md
+  scripts/          bootstrap.sh, build_dmg.sh, notarize.sh, source-update.sh
+  docs/             index.html (landing page), ARCHITECTURE.md, PLAN.md, QA.md, RELEASE.md
 ```
 
 ---
@@ -121,7 +121,7 @@ State machine per display: `off → pinning → pinned(verified) | unsupported |
 
 - Download the DMG from [GitHub Releases](https://github.com/JFWooten4/dimit/releases), or build the app from the source repository. `docs/index.html` is the product page (English, Uzbek, Russian); the README serves developers.
 - **The app is unconditional.** Every copy is fully functional forever: no key, no trial, no seat count, no activation, no expiry, no kill switch, no "pro" tier. **No code may ever gate a feature on payment.**
-- Each release attaches its DMG and Sparkle ZIP to the same GitHub Release. When signing and notarization are available, both contain the same notarized app. Until then, installation instructions must disclose the ad-hoc signature and lack of notarization.
+- Each release attaches its DMG and ZIP to the same GitHub Release. When signing and notarization are available, both contain the same notarized app. Until then, installation instructions must disclose the ad-hoc signature and lack of notarization.
 
 ### 4.2 What the app collects, stores and logs
 
@@ -129,9 +129,9 @@ State machine per display: `off → pinning → pinned(verified) | unsupported |
 
 ### 4.3 Network
 
-The app makes **no network request by default**. Sparkle is the only network-capable feature. `updateChecksEnabled` and `SUEnableAutomaticChecks` default to `false`; automatic checks require explicit opt-in in onboarding or Settings. Choosing "Check for Updates…" is explicit consent to a one-off check and leaves the automatic-check preference unchanged. Without either action, Sparkle must issue no request. C7 verifies that behavior with a network monitor as well as code review. Any PR that adds an outbound call has to name it in the description (`docs/PLAN.md` §3) and justify it against this rule.
+The app makes **no network request by default**. Git checks run on the trusted local checkout only after explicit request or automatic opt-in, which defaults off. Each installation requires consent. The updater refuses local changes and divergence, and uses a staged build.
 
-The feed is `https://jfwooten4.github.io/dimit/appcast.xml`, generated as `docs/appcast.xml` and served by GitHub Pages. Its enclosure URLs point to GitHub Release ZIP assets; Sparkle verifies each update's EdDSA signature. No application server, accounts, authentication, database or telemetry service is needed.
+Updates use the trusted local Git checkout and require confirmation before building and installing.
 
 ### 4.4 Support
 
@@ -225,10 +225,10 @@ There are no activation or feature-gating strings (§4).
 ## 7. Signing, notarization, updates, distribution
 
 - Developer ID Application certificate; hardened runtime ON; entitlements: none special (no sandbox). `scripts/notarize.sh` runs `xcrun notarytool submit … --wait` then `stapler`.
-- DMG with an Applications symlink and a `.zip` of the same app for Sparkle, both attached to the GitHub Release. **As built in C6:** `scripts/build_dmg.sh` uses `hdiutil`, not `create-dmg`, and ships no background image — the tool's only contribution over hdiutil is cosmetics, and §12 says a dependency has to earn its place. The order is fixed by `scripts/notarize.sh`: notarize + staple the **app** first, then build the DMG from the stapled app, then notarize + staple the DMG — so a copy dragged out of the image launches offline.
-- Sparkle 2 with EdDSA keys; `docs/appcast.xml` is served at `https://jfwooten4.github.io/dimit/appcast.xml` by GitHub Pages. Automatic update checks are **opt-in**, default off; the manual menu item provides explicit one-off consent (§4.3). The private key lives in the login Keychain and is never committed.
-- Upload the release artifacts before publishing their appcast entry, so the enclosure URL resolves when a user checks for updates. Keep old release assets available for existing feed entries (`docs/ARCHITECTURE.md` §9).
-- Version scheme `MAJOR.MINOR` (v0.1–v0.4 exist as tags; `1.0` is the launch); build number = UTC date to the minute, `YYYYMMDDHHMM`, generated by `scripts/build.sh` — Sparkle orders updates by it, so it must be unique per build and never decrease (hour resolution collided twice on the first v0.4 day).
+- DMG with an Applications symlink and a `.zip` of the same app, both attached to the GitHub Release. **As built in C6:** `scripts/build_dmg.sh` uses `hdiutil`, not `create-dmg`, and ships no background image — the tool's only contribution over hdiutil is cosmetics, and §12 says a dependency has to earn its place. The order is fixed by `scripts/notarize.sh`: notarize + staple the **app** first, then build the DMG from the stapled app, then notarize + staple the DMG — so a copy dragged out of the image launches offline.
+- Git source updates are opt-in, default off; manual checks remain available. No update feed or separate signing key is required.
+- Release assets are optional and independent of source updates.
+- Version scheme `MAJOR.MINOR` (v0.1–v0.4 exist as tags; `1.0` is the launch); build number = UTC date to the minute, `YYYYMMDDHHMM`, generated by `scripts/build.sh` — it should be unique per build and never decrease (hour resolution collided twice on the first v0.4 day).
 - Diagnostics bundle (`DiagnosticsBundle.swift`): macOS version, hardware model, displays (name, builtin, vendor, DDC support, brightness backend), app version, last 200 log lines. Nothing that identifies the user (§4.2). Copied to clipboard as text, so the user can read it before sending it anywhere.
 
 ---
@@ -286,8 +286,8 @@ License keys, trials, seats or activation (§4) · feature gating or payment UI 
 ## 12. Working agreements for Claude Code
 
 - Run `swift scripts/gamma_spike.swift` on every new macOS build before trusting the gamma path; record the result in `docs/QA.md`.
-- **There is no application backend, and adding one needs a new decision, not a commit.** No database, auth, serverless function or user-data service. GitHub Releases and the static Pages appcast handle distribution (§4.3). If a task seems to need a server, say so and stop.
-- `docs/index.html` is the product page and the README serves developers; keep the claims on both aligned with `docs/QA.md`. Pages serves `docs/` — the landing page and the appcast — with release binaries in GitHub Releases (`docs/ARCHITECTURE.md` §4). The landing page stays one dependency-free file: it exists because a GitHub repo is a poor first impression for the non-English, non-technical audience the app is localized for.
+- **There is no application backend, and adding one needs a new decision, not a commit.** No database, auth, serverless function or user-data service. GitHub Releases and local Git source builds handle distribution (§4.3). If a task seems to need a server, say so and stop.
+- `docs/index.html` is the product page and the README serves developers; keep the claims on both aligned with `docs/QA.md`. The landing page is optional; release binaries can live in GitHub Releases (`docs/ARCHITECTURE.md` §4). The landing page stays one dependency-free file: it exists because a GitHub repo is a poor first impression for the non-English, non-technical audience the app is localized for.
 - Stay inside the cycle's "In" list. If something in "Out" looks necessary, stop and say so instead of building it.
 - Before writing display code, write the test for the pure function it depends on.
 - Every private-API call is isolated in one file, behind a protocol, with a graceful `.unsupported` path and a comment naming the framework path and symbol.
