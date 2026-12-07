@@ -60,4 +60,24 @@ final class UpdateControllerTests: XCTestCase {
         updater.canCheckForUpdates = false
         XCTAssertFalse(controller.canCheckForUpdates, "menu validation must follow Sparkle's own state")
     }
+
+    func test_unconfiguredBuild_cannotCheckForUpdates() {
+        let state = makeState()
+        let updater = FakeUpdater()
+        updater.automaticallyChecksForUpdates = false
+        let controller = UpdateController(appState: state, updater: updater, updatesConfigured: false)
+        state.updateChecksEnabled = true
+        controller.checkForUpdates()
+        XCTAssertFalse(updater.automaticallyChecksForUpdates)
+        XCTAssertFalse(controller.canCheckForUpdates)
+        XCTAssertEqual(updater.manualChecks, 0)
+    }
+
+    func test_publicKeyRequires32DecodedBytes() {
+        XCTAssertFalse(UpdateController.hasPublicKey(nil))
+        XCTAssertFalse(UpdateController.hasPublicKey(""))
+        XCTAssertFalse(UpdateController.hasPublicKey("$(DIMIT_SPARKLE_PUBLIC_KEY)"))
+        XCTAssertFalse(UpdateController.hasPublicKey(Data(repeating: 1, count: 31).base64EncodedString()))
+        XCTAssertTrue(UpdateController.hasPublicKey(Data(repeating: 1, count: 32).base64EncodedString()))
+    }
 }

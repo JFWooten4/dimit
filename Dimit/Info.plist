@@ -46,14 +46,14 @@
 	     schedules a check on its own: UpdateController.swift sets
 	     automaticallyChecksForUpdates from the user's opt-in
 	     (AppState.updateChecksEnabled, default off — CLAUDE.md §1.2). The
-	     public EdDSA key's private half lives in the maintainer's login
+	     fork-specific public EdDSA key is injected at build time; its private half lives in the maintainer's login
 	     Keychain and is never committed (scripts/make_appcast.sh). -->
 	<key>SUFeedURL</key>
-	<string>https://azakapro.github.io/dimit/appcast.xml</string>
+	<string>https://jfwooten4.github.io/dimit/appcast.xml</string>
 	<key>SUEnableAutomaticChecks</key>
 	<false/>
 	<key>SUPublicEDKey</key>
-	<string>cav7+wp1pUffwzeR1+TvwDdc3NIaEB34GR71ZF3QCd4=</string>
+	<string>$(DIMIT_SPARKLE_PUBLIC_KEY)</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

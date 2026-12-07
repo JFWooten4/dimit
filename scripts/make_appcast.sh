@@ -12,7 +12,8 @@ cd "$(dirname "$0")/.."
 source scripts/lib.sh
 
 FEED=docs/appcast.xml
-RELEASES_URL=https://github.com/azakapro/dimit/releases
+RELEASES_URL=https://github.com/JFWooten4/dimit/releases
+KEY_ACCOUNT=app.dimit.jfwooten4
 
 require_app "$APP"
 VERSION=$(app_version "$APP")
@@ -35,11 +36,15 @@ find_tools() {
     while IFS= read -r dir; do candidates+=("$dir/SourcePackages/artifacts/sparkle/Sparkle/bin"); done \
         < <(ls -td ~/Library/Developer/Xcode/DerivedData/Dimit-* 2>/dev/null)
     for c in "${candidates[@]}"; do
-        if [ -x "$c/generate_appcast" ] && [ -x "$c/sign_update" ]; then echo "$c"; return; fi
+        if [ -x "$c/generate_appcast" ] && [ -x "$c/sign_update" ] && [ -x "$c/generate_keys" ]; then echo "$c"; return; fi
     done
     return 1
 }
 BIN=$(find_tools) || { echo "Sparkle tools not found — run scripts/build.sh first so SPM resolves the package" >&2; exit 1; }
+
+PUBLIC_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$APP/Contents/Info.plist")
+[ -n "$PUBLIC_KEY" ] && [ "$PUBLIC_KEY" = "$("$BIN/generate_keys" --account "$KEY_ACCOUNT" -p)" ] \
+    || { echo "Built app public key does not match the fork's Sparkle Keychain account" >&2; exit 1; }
 
 # Use the feed's filesystem so the final rename is atomic. The trap removes
 # all extracted content and archives on success, failure or interruption.
@@ -63,7 +68,7 @@ diff -qr "$APP" "$ARCHIVED_APP" \
 # Sparkle preserves historical feed entries without their local archives.
 # Copy only the feed and current zip: never mix archives from previous tags.
 if [ -f "$FEED" ]; then cp "$FEED" "$STAGE/archives/appcast.xml"; fi
-"$BIN/generate_appcast" \
+"$BIN/generate_appcast" --account "$KEY_ACCOUNT" \
     --download-url-prefix "$RELEASES_URL/download/v$VERSION/" \
     --link "$RELEASES_URL/tag/v$VERSION" \
     --maximum-versions 5 --maximum-deltas 0 "$STAGE/archives"
@@ -80,7 +85,7 @@ import xml.etree.ElementTree as ET
 
 previous_path, generated_path, zip_path, version, build = sys.argv[1:]
 sparkle = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
-release_prefix = "https://github.com/azakapro/dimit/releases/download/"
+release_prefix = "https://github.com/JFWooten4/dimit/releases/download/"
 
 def read_items(path):
     root = ET.parse(path).getroot()
@@ -132,7 +137,7 @@ except (ValueError, ET.ParseError, OSError) as error:
     sys.exit(f"appcast validation failed: {error}")
 PY
 )
-"$BIN/sign_update" --verify "$STAGED_ZIP" "$SIGNATURE"
+"$BIN/sign_update" --account "$KEY_ACCOUNT" --verify "$STAGED_ZIP" "$SIGNATURE"
 mv "$STAGE/archives/appcast.xml" "$FEED"
 echo "appcast: $FEED (v$VERSION, build $BUILD)"
 echo "Publish the matching DMG and zip to $RELEASES_URL/tag/v$VERSION before committing the feed."

@@ -16,7 +16,7 @@ app that warms your screen down to pure red, dims it in software, and offers a
 PWM-Safe mode that holds supported backlights at 100%. Two sliders, three
 presets, one ON/OFF button. English, Uzbek (Latin), and Russian.
 
-[Download from GitHub Releases](https://github.com/azakapro/dimit/releases),
+[Download from GitHub Releases](https://github.com/JFWooten4/dimit/releases),
 or [build it yourself](#how-to-build). Every feature is free: no accounts,
 license keys, activation, or telemetry.
 
@@ -42,8 +42,8 @@ license keys, activation, or telemetry.
 
 The app makes no network requests unless you enable automatic updates or
 explicitly choose **Check for Updates…**. Sparkle uses the
-[GitHub Pages appcast](https://azakapro.github.io/dimit/appcast.xml) and release
-assets for updates. Automatic checks are off by default. No Accessibility,
+[GitHub Pages appcast](https://jfwooten4.github.io/dimit/appcast.xml) and release
+assets for updates. Automatic checks are off by default. Fork builds without a configured Sparkle public key cannot check for updates. No Accessibility,
 Screen Recording, or administrator permission is required; Location is requested
 only when you press **Use my location**.
 
@@ -53,7 +53,7 @@ Requires **macOS 13 or later**, on Apple silicon or Intel; the release build is
 universal. This is the deployment target, not a claim that every version has
 been tested. See the systems and limitations below.
 
-1. Download the DMG attached to a [GitHub Release](https://github.com/azakapro/dimit/releases).
+1. Download the DMG attached to a [GitHub Release](https://github.com/JFWooten4/dimit/releases).
 2. Open it and drag **Dimit.app** into **Applications**.
 3. The current v0.6 beta is ad-hoc signed and **not notarized**. After downloading
    it from this repository, remove its quarantine flag in Terminal:
@@ -113,7 +113,7 @@ Swift 6 toolchain in **Swift 5 language mode**. Bootstrap installs XcodeGen via
 Homebrew if it is missing, then generates the project:
 
 ```bash
-git clone https://github.com/azakapro/dimit.git
+git clone https://github.com/JFWooten4/dimit.git
 cd dimit
 scripts/bootstrap.sh
 xcodebuild test -project Dimit.xcodeproj -scheme Dimit -destination 'platform=macOS'

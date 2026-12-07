@@ -21,6 +21,7 @@ import Sparkle
 @MainActor
 final class UpdateController {
     private let updater: UpdaterControlling
+    private let updatesConfigured: Bool
     /// Kept alive deliberately. `SPUStandardUpdaterController` owns the
     /// updater *and* the standard user driver (the update UI); dropping it
     /// after `init` happens to work in Sparkle 2.9 only because the updater
@@ -31,14 +32,17 @@ final class UpdateController {
     /// Production: wraps `SPUStandardUpdaterController`, which owns the
     /// updater, the standard UI and the "Check for Updates…" user driver.
     convenience init(appState: AppState) {
-        let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-        self.init(appState: appState, updater: controller.updater, standardController: controller)
+        let key = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String
+        let configured = Self.hasPublicKey(key)
+        let controller = SPUStandardUpdaterController(startingUpdater: configured, updaterDelegate: nil, userDriverDelegate: nil)
+        self.init(appState: appState, updater: controller.updater, standardController: controller, updatesConfigured: configured)
     }
 
     /// Injectable for tests — the mapping below is what needs pinning, not
     /// Sparkle itself.
-    init(appState: AppState, updater: UpdaterControlling, standardController: SPUStandardUpdaterController? = nil) {
+    init(appState: AppState, updater: UpdaterControlling, standardController: SPUStandardUpdaterController? = nil, updatesConfigured: Bool = true) {
         self.updater = updater
+        self.updatesConfigured = updatesConfigured
         self.standardController = standardController
         // Synchronous on purpose: `@Published` delivers the *new* value to
         // the sink, and this sink uses that value rather than re-reading
@@ -48,7 +52,8 @@ final class UpdateController {
         // Sparkle could schedule anything.
         appState.$updateChecksEnabled
             .sink { [weak self] enabled in
-                self?.updater.automaticallyChecksForUpdates = enabled
+                guard let self = self, self.updatesConfigured else { return }
+                self.updater.automaticallyChecksForUpdates = enabled
             }
             .store(in: &cancellables)
     }
@@ -56,11 +61,17 @@ final class UpdateController {
     /// User-initiated. Sparkle shows its own localized UI for the result
     /// (no update, an update, an error).
     func checkForUpdates() {
+        guard updatesConfigured else { return }
         updater.checkForUpdates()
     }
 
     /// Menu validation: Sparkle refuses concurrent checks.
-    var canCheckForUpdates: Bool { updater.canCheckForUpdates }
+    var canCheckForUpdates: Bool { updatesConfigured && updater.canCheckForUpdates }
+
+    static func hasPublicKey(_ key: String?) -> Bool {
+        guard let key = key, let data = Data(base64Encoded: key) else { return false }
+        return data.count == 32
+    }
 }
 
 /// What `UpdateController` needs from an updater, so a test can substitute a

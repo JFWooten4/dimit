@@ -26,6 +26,17 @@ source scripts/lib.sh
 # builds in one hour (which happened for v0.4) or a timezone change must never
 # produce an equal or smaller number. Override with DIMIT_BUILD_NUMBER.
 BUILD=${DIMIT_BUILD_NUMBER:-$(date -u +%Y%m%d%H%M)}
+PUBLIC_KEY=${DIMIT_SPARKLE_PUBLIC_KEY:-}
+if [ -n "$PUBLIC_KEY" ] || [ -n "${DIMIT_SIGN_IDENTITY:-}" ]; then
+    python3 - "$PUBLIC_KEY" <<'PY'
+import base64
+import sys
+try:
+    assert len(base64.b64decode(sys.argv[1], validate=True)) == 32
+except (ValueError, AssertionError):
+    sys.exit("Set DIMIT_SPARKLE_PUBLIC_KEY to the fork's 32-byte base64 public key (docs/RELEASE.md).")
+PY
+fi
 rm -rf "$OUT"; mkdir -p "$OUT"
 scripts/bootstrap.sh >/dev/null
 
@@ -33,7 +44,7 @@ scripts/bootstrap.sh >/dev/null
 # propagates under `set -e` — no output filtering that could swallow a
 # failed archive (C6 review).
 COMMON=(-project Dimit.xcodeproj -scheme Dimit -configuration Release -quiet
-        ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CURRENT_PROJECT_VERSION="$BUILD")
+        ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CURRENT_PROJECT_VERSION="$BUILD" DIMIT_SPARKLE_PUBLIC_KEY="$PUBLIC_KEY")
 
 if [ -n "${DIMIT_SIGN_IDENTITY:-}" ]; then
     : "${DIMIT_TEAM_ID:?set DIMIT_TEAM_ID alongside DIMIT_SIGN_IDENTITY}"

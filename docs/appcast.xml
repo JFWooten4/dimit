@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>
         <title>Dimit Updates</title>
-        <link>https://github.com/azakapro/dimit/releases</link>
+        <link>https://github.com/JFWooten4/dimit/releases</link>
         <description>Signed updates for Dimit.</description>
         <language>en</language>
     </channel>

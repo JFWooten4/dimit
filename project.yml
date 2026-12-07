@@ -60,6 +60,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.dimit.mac
         PRODUCT_NAME: Dimit
+        DIMIT_SPARKLE_PUBLIC_KEY: "" # Release builds inject the fork's public key; empty disables updates.
         MARKETING_VERSION: "0.6"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_FILE: Dimit/Info.plist

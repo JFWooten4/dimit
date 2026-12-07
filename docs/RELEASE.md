@@ -1,6 +1,6 @@
 # Releasing Dimit
 
-Dimit is free and open source under the MIT license. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/azakapro/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
+Dimit is free and open source under the MIT license. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/JFWooten4/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
 
 ## 0. One-time setup
 
@@ -9,7 +9,7 @@ Dimit is free and open source under the MIT license. `docs/index.html` is the pr
 1. Install the **Developer ID Application** certificate in the login Keychain (Xcode → Settings → Accounts → Manage Certificates). Check with `security find-identity -v -p codesigning`.
 2. Store notarization credentials once: `xcrun notarytool store-credentials Dimit --apple-id <email> --team-id <TEAMID> --password <app-specific-password>`. Keep these credentials out of the repository.
 3. Set `DIMIT_SIGN_IDENTITY="Developer ID Application: <name> (<TEAMID>)"` and `DIMIT_TEAM_ID=<TEAMID>` in the release shell. The Developer ID does not go into `project.yml`.
-4. Keep the existing Sparkle EdDSA private key in the login Keychain. Its public half must match `SUPublicEDKey` in `Dimit/Info.plist`. Sparkle's `generate_keys` and `sign_update` tools are included in the resolved SPM artifact after building. Preserve secure backups of signing keys; do not regenerate the Sparkle key for each release or commit its private half.
+4. Generate a fork-specific Sparkle EdDSA key on the release Mac. Sparkle's tools are included in the resolved SPM artifact after an ad-hoc build; locate `generate_keys` under `build/release/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin/`. Run `generate_keys --account app.dimit.jfwooten4` using that executable's full path. It stores the private key in the login Keychain and prints the public key. Export only the public key as `DIMIT_SPARKLE_PUBLIC_KEY` (retrieve it with `generate_keys --account app.dimit.jfwooten4 -p`) before building. The build injects it into `SUPublicEDKey`; without it, signed builds fail and local builds have updates disabled. The appcast script uses the same dedicated Keychain account and checks that the bundled public key matches it. Preserve secure backups of signing keys; do not regenerate the Sparkle key for each release or commit its private half.
 
 Developer ID signing and Sparkle archive signing are separate checks. Keep the established signing identities across releases; investigate Sparkle's supported key-rotation process before changing either one.
 
@@ -19,7 +19,7 @@ Use **the `docs/` directory on `main`**, with `docs/.nojekyll` to serve files di
 
 After reviewing the open-source conversion, the repository maintainer must make the repository public and configure **Settings → Pages → Build and deployment → Deploy from a branch → `main` → `/docs`**. This task does not change repository visibility or Pages settings. The configured appcast URL is:
 
-`https://azakapro.github.io/dimit/appcast.xml`
+`https://jfwooten4.github.io/dimit/appcast.xml`
 
 The checked-in feed initially has an empty channel: there is no signed update to advertise yet. It becomes reachable only after Pages is configured and deployed. Confirm the URL serves the expected XML before announcing update availability. Until then, users who opt in can receive a feed error; automatic checks remain off by default, and no update request occurs without opt-in.
 
@@ -54,7 +54,7 @@ git diff -- docs/appcast.xml
 
 The app is stapled before packaging so a copy dragged out of the DMG can first-launch offline with the ticket on the app itself. The Sparkle zip contains that same stapled app.
 
-Both assets use version-specific release URLs, for example `https://github.com/azakapro/dimit/releases/download/vX.Y/Dimit-X.Y.zip`. Treat published tags and assets as immutable: do not use a `latest/download` URL in the feed, replace an asset under an existing tag, or remove an asset still referenced by the feed. To correct a release, build a new version with a larger build number.
+Both assets use version-specific release URLs, for example `https://github.com/JFWooten4/dimit/releases/download/vX.Y/Dimit-X.Y.zip`. Treat published tags and assets as immutable: do not use a `latest/download` URL in the feed, replace an asset under an existing tag, or remove an asset still referenced by the feed. To correct a release, build a new version with a larger build number.
 
 `make_appcast.sh` stages only the current zip and a copy of the feed. It refuses ad-hoc builds, verifies both app signatures, compares the archived app's files with the current build, checks the generated archive URL, version, build number, length and EdDSA signature, and verifies that signature with Sparkle's tool. Sparkle retains up to five entries per compatibility branch without needing old local archives. Existing enclosures must keep their version-specific URLs and signing metadata. Generation or validation failure leaves `docs/appcast.xml` intact; temporary archives are cleaned up. The script runs locally and cannot confirm that GitHub assets or Pages are reachable: the upload checks above remain release gates.
 
