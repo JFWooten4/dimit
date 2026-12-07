@@ -23,6 +23,7 @@ their scope, not a claim that every workflow has passed on a particular build.
 | [Shell scripts](../.github/workflows/shell-scripts.yml) | Bash syntax, ShellCheck, and fixture-based bootstrap, build, packaging, signing guard, and source-update regression tests without real signing or uploads. |
 | [Project generation](../.github/workflows/project-reproducibility.yml), [resources](../.github/workflows/resources.yml), and [localization](../.github/workflows/localization.yml) | Project generation checks, configuration and bundle validation, asset compilation, and string and localized resource integrity. |
 | [Documentation](../.github/workflows/documentation.yml), [website](../.github/workflows/website.yml), [repository hygiene](../.github/workflows/repository-hygiene.yml), and [workflow security](../.github/workflows/workflow-security.yml) | Static content, structure, links, repository hygiene, and workflow policy checks. None exercises a physical display or proves a release was published. |
+| [License compliance](../.github/workflows/license-compliance.yml) | Verifies preserved license texts, third-party notices, and resolved Swift dependency license compatibility. Release packaging checks the bundled notices. These checks are not a legal compliance determination. |
 
 Inspect the Actions run for the exact commit, including failed, cancelled,
 skipped, and queued jobs. Use the XCTest result bundles and coverage reports
@@ -77,6 +78,8 @@ environment for the documentation and workflow-security tools.
     python3 scripts/workflow-security.py
     python3 scripts/test-check-project.py -v
     python3 scripts/dependency-inventory.py --self-test
+    python3 scripts/check-licenses.py
+    python3 scripts/test-license-compliance.py
 
 See the [documentation checks](DOCUMENTATION.md) and
 [dependency inventory](DEPENDENCY-INVENTORY.md) for their full commands.

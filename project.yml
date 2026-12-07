@@ -44,6 +44,13 @@ targets:
           - Info.plist # referenced via INFOPLIST_FILE below, not as a copied resource
       - path: scripts/source-update.sh
         buildPhase: resources
+      - path: LICENSE
+        buildPhase: resources
+      - path: LICENSE-base
+        buildPhase: resources
+      - path: Licenses
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: KeyboardShortcuts
     # No top-level `info:` key: that tells XcodeGen to *generate and own*

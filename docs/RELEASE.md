@@ -1,5 +1,7 @@
 # Releasing Dimit
 
+This modified fork is free and open source under AGPL-3.0; the original upstream Dimit is MIT-licensed.
+
 Build locally with Xcode 26 or later and XcodeGen. GitHub Releases may still
 host optional DMGs and ZIP archives, but the app does not depend on them.
 
@@ -18,6 +20,12 @@ A failed build leaves the installed application untouched. A failed smoke
 test or replacement restores or reopens the original. The application folder
 must be writable. Source updates use local ad-hoc signing; only use a clone
 and remote you trust. Existing Git credentials are used noninteractively.
+
+## License and attribution gate
+
+Run `python3 scripts/check-licenses.py` and `python3 scripts/test-license-compliance.py`. CI additionally checks the actual resolved Swift package revisions and their complete notices. The build and packaging checks require the root licenses and all third-party notices inside the signed app, ZIP, and DMG.
+
+Before distributing a fork binary, make the complete corresponding source for that exact release available under AGPL-3.0 section 6 (including the build and installation scripts and modifications). Identify the source tag/commit and its download location alongside each binary; verify that recipients can obtain it without charge when using network distribution. Preserve the original MIT grant in `LICENSE-base` and the notices in `Licenses/`. If the fork ever provides remote interaction with a modified program, review AGPL-3.0 section 13 separately. Automated checks do not establish legal compliance by themselves.
 
 ## Optional distribution archives
 

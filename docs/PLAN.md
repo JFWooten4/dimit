@@ -100,6 +100,8 @@ Every cycle starts with this prompt to Claude Code, with the cycle number filled
 
 ## 3. PR requirements (every cycle)
 
+The MIT distribution decisions and C7 checklist above record the upstream project. This fork uses AGPL-3.0; preserve the upstream MIT copyright notice in `LICENSE-base` and follow the fork release license gate in `docs/RELEASE.md`.
+
 The template lives in `.github/pull_request_template.md`. A PR is mergeable only when:
 
 1. Title is `feat(cN): …` / `fix(cN): …` / `chore(cN): …`; branch `cN-short-name` (this conversion uses the requested `chore-open-source` branch).

@@ -2,7 +2,7 @@
 
 > **Build order is MVP-first (decided 2026-09-09).** Work goes in cycles C0…C7 defined in `docs/PLAN.md` §2, one PR each. C0–C6 have shipped (v0.1–v0.4): the display engine, PWM-Safe, presets, three languages, settings, scheduling, experimental DDC and release tooling. **C7 is free, open-source distribution through GitHub Releases and opt-in updates.** Every cycle starts with the prompt at the top of `docs/PLAN.md` §2, and every PR must satisfy `docs/PLAN.md` §3 and `.github/pull_request_template.md`.
 >
-> **Distribution decided 2026-09-10:** Dimit is **free and open source under the MIT license**, copyright **2026 Azizullo Temirov**. Downloads come from [GitHub Releases](https://github.com/JFWooten4/dimit/releases), linked from the trilingual landing page at `https://jfwooten4.github.io/dimit/` (`docs/index.html`). The Git source updater replaces the former feed. §4 below and `docs/ARCHITECTURE.md` §4 define distribution and the network policy.
+> **Upstream distribution decided 2026-09-10:** Original Dimit is **free and open source under the MIT license**, copyright **2026 Azizullo Temirov**. This modified fork is distributed under AGPL-3.0 (`LICENSE`), preserving the original MIT grant (`LICENSE-base`) and third-party notices (`Licenses/NOTICE.md`). Downloads come from [GitHub Releases](https://github.com/JFWooten4/dimit/releases), linked from the trilingual landing page at `https://jfwooten4.github.io/dimit/` (`docs/index.html`). The Git source updater replaces the former feed. §4 below and `docs/ARCHITECTURE.md` §4 define distribution and the network policy.
 >
 > **Project identity:** product name **Dimit**, bundle ID `app.dimit.mac`, author **Azizullo Temirov**.
 >
@@ -12,7 +12,7 @@
 
 ## 0. One-paragraph brief
 
-Build a native macOS menu-bar app that (1) warms the screen from 6500K down to a pure-red "0K" by rewriting the display gamma tables, (2) dims the screen in software, (3) offers a **PWM-Safe mode** that pins supported hardware backlights at 100% and does dimming in software, (4) manages connected displays, (5) ships in **Uzbek (Latin), Russian and English**, and (6) is **free and open source under MIT**, available from GitHub Releases or built from source. No accounts, no license keys, no trial, no activation, no analytics, no telemetry, and no application server. Hardware support and capture limitations must be described against the evidence in `docs/QA.md`. Phase 2 is a Windows port with feature parity.
+Build a native macOS menu-bar app that (1) warms the screen from 6500K down to a pure-red "0K" by rewriting the display gamma tables, (2) dims the screen in software, (3) offers a **PWM-Safe mode** that pins supported hardware backlights at 100% and does dimming in software, (4) manages connected displays, (5) ships in **Uzbek (Latin), Russian and English**, and (6) is **free and open source** (MIT upstream, AGPL-3.0 for this fork), available from GitHub Releases or built from source. No accounts, no license keys, no trial, no activation, no analytics, no telemetry, and no application server. Hardware support and capture limitations must be described against the evidence in `docs/QA.md`. Phase 2 is a Windows port with feature parity.
 
 ---
 
@@ -115,7 +115,7 @@ State machine per display: `off → pinning → pinned(verified) | unsupported |
 
 ## 4. Distribution
 
-**Dimit is free and open source under the MIT license**, copyright **2026 Azizullo Temirov**. The root `LICENSE` contains the license terms. See `docs/ARCHITECTURE.md` §4 for the distribution and update design.
+**This fork is free and open source under AGPL-3.0**. The root `LICENSE` contains the fork license; the original MIT grant and copyright **2026 Azizullo Temirov** are preserved in `LICENSE-base`. See `docs/ARCHITECTURE.md` §4 for the distribution and update design.
 
 ### 4.1 Downloads and source
 
@@ -278,7 +278,7 @@ License keys, trials, seats or activation (§4) · feature gating or payment UI 
 - **Brightness pin:** laptop panels via WMI `root\WMI` → `WmiMonitorBrightnessMethods.WmiSetBrightness(timeout, 100)`, read back with `WmiMonitorBrightness.CurrentBrightness`; external monitors via `dxva2.dll` `GetPhysicalMonitorsFromHMONITOR` + `SetVCPFeature(h, 0x10, 100)` / `GetVCPFeatureAndVCPFeatureReply`. Same state machine as §3.6.
 - **Extreme dim:** layered topmost window `WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_TOOLWINDOW|WS_EX_TOPMOST`, `SetLayeredWindowAttributes` alpha, excluded from capture with `SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)` (Win10 2004+).
 - Cursor tinting is optional polish.
-- Distribution: free under MIT through GitHub Releases, with no keys or activation. Installer: Inno Setup, per-user to `%LocalAppData%`, code-signed (OV/EV certificate to reduce SmartScreen warnings).
+- Distribution: free and open source (MIT upstream, AGPL-3.0 for this fork) through GitHub Releases, with no keys or activation. Installer: Inno Setup, per-user to `%LocalAppData%`, code-signed (OV/EV certificate to reduce SmartScreen warnings).
 - Acceptance: same matrix as §8 plus Intel/AMD/NVIDIA GPUs, Win10 1903+ and Win11, one DDC/CI monitor, one that isn't.
 
 ---

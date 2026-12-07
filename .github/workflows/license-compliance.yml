@@ -1,0 +1,56 @@
+name: ⚖️ License compliance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: license-compliance-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  notices:
+    name: Notices
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify license texts and declarations
+        run: python3 scripts/check-licenses.py
+      - name: Test compliance gate
+        run: python3 scripts/test-license-compliance.py
+
+  dependencies:
+    name: Dependencies
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Generate project
+        run: bash scripts/bootstrap.sh
+      - name: Resolve Swift dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project Dimit.xcodeproj -scheme Dimit \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-license-packages"
+      - name: Report resolved license compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/check-licenses.py \
+            --resolved Dimit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved \
+            --checkouts "$RUNNER_TEMP/dimit-license-packages/checkouts" | tee -a "$GITHUB_STEP_SUMMARY"

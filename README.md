@@ -11,7 +11,7 @@
 
 See [CI and local checks](docs/CI.md) for all workflows, reports, and reproduction commands.
 
-**Free and open source under the MIT license.** Dimit is a native macOS menu-bar
+**This fork is free and open source under AGPL-3.0.** Dimit is a native macOS menu-bar
 app that warms your screen down to pure red, dims it in software, and offers a
 PWM-Safe mode that holds supported backlights at 100%. Two sliders, three
 presets, one ON/OFF button. English, Uzbek (Latin), and Russian.
@@ -151,4 +151,4 @@ and it unlocks nothing, because there is nothing to unlock.
 
 ## License
 
-[MIT](LICENSE) · Copyright © 2026 Azizullo Temirov.
+This modified fork is distributed under the [GNU Affero General Public License, version 3](LICENSE). Original Dimit: Copyright © 2026 Azizullo Temirov; the [upstream MIT license](LICENSE-base) is preserved verbatim. See [third-party notices](Licenses/NOTICE.md) for the pinned dependencies and corresponding-source information.

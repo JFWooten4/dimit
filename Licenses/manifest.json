@@ -1,0 +1,11 @@
+{
+  "keyboardshortcuts": {
+    "name": "KeyboardShortcuts",
+    "location": "https://github.com/sindresorhus/KeyboardShortcuts",
+    "version": "1.9.4",
+    "license": "MIT",
+    "checkoutNotice": "license",
+    "notice": "KeyboardShortcuts.txt",
+    "blob": "fa7ceba3eb4a9657a9db7f3ffca4e4e97a9019de"
+  }
+}

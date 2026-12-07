@@ -63,6 +63,7 @@ else
 fi
 
 # Prove what was built before anything ships it.
+python3 scripts/check-licenses.py --bundle "$APP"
 codesign --verify --deep --strict "$APP"
 echo "signature: valid"
 echo "architectures: $(lipo -archs "$APP/Contents/MacOS/Dimit")"

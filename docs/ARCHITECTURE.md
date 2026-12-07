@@ -2,7 +2,7 @@
 
 Companion to `CLAUDE.md` (product rules and API-level detail) and `docs/PLAN.md` (schedule). This file describes the app architecture and distribution pipeline. Change it before changing code.
 
-**Scope (2026-09-10):** §1–§2 describe the display engine; §3 covers scheduling; §4 defines free MIT distribution and opt-in Git source updates; §9 covers the release pipeline; §10–§12 cover UI, testing and remaining engineering questions. Surviving section numbers are retained for code references. `docs/PLAN.md` tracks cycles C0–C7.
+**Scope (2026-09-10):** §1–§2 describe the display engine; §3 covers scheduling; §4 defines free distribution (MIT upstream, AGPL-3.0 for this fork) and opt-in Git source updates; §9 covers the release pipeline; §10–§12 cover UI, testing and remaining engineering questions. Surviving section numbers are retained for code references. `docs/PLAN.md` tracks cycles C0–C7.
 
 ## 1. System context
 
@@ -189,7 +189,7 @@ func target(at now: Date, phases: [SchedulePhase]) -> (warmthK: Double, brightne
 
 ## 4. Distribution and updates
 
-Dimit remains free and open source. Optional DMG and ZIP downloads are
+This fork remains free and open source under AGPL-3.0; the original MIT license and copyright **2026 Azizullo Temirov** are preserved in `LICENSE-base`. See `Licenses/NOTICE.md` for third-party attribution. Optional DMG and ZIP downloads are
 available through [GitHub Releases](https://github.com/JFWooten4/dimit/releases).
 The app checks the user-selected trusted Git checkout's tracked branch only on
 explicit request or hourly opt-in checks. Installation always requires consent.
