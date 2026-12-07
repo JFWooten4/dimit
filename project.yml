@@ -33,12 +33,6 @@ packages:
   KeyboardShortcuts:
     url: https://github.com/sindresorhus/KeyboardShortcuts
     exactVersion: 1.9.4
-  # CLAUDE.md §2 pre-approves "sparkle-project/Sparkle (updates)"; C7 wires
-  # it in. The only network code in the app, and inert until the user opts
-  # in (ARCHITECTURE.md §4). Pinned exactly, like KeyboardShortcuts.
-  Sparkle:
-    url: https://github.com/sparkle-project/Sparkle
-    exactVersion: 2.9.6
 targets:
   Dimit:
     type: application
@@ -48,6 +42,8 @@ targets:
       - path: Dimit
         excludes:
           - Info.plist # referenced via INFOPLIST_FILE below, not as a copied resource
+      - path: scripts/source-update.sh
+        buildPhase: resources
       - path: LICENSE
         buildPhase: resources
       - path: LICENSE-base
@@ -57,7 +53,6 @@ targets:
         buildPhase: resources
     dependencies:
       - package: KeyboardShortcuts
-      - package: Sparkle
     # No top-level `info:` key: that tells XcodeGen to *generate and own*
     # the plist (it silently overwrites a hand-written one with its own
     # minimal template on every `generate`, which cost a debugging round
@@ -67,6 +62,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.dimit.mac
         PRODUCT_NAME: Dimit
+        DIMIT_SOURCE_REVISION: ""
         MARKETING_VERSION: "0.6"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_FILE: Dimit/Info.plist

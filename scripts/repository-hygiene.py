@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Check committed Git blobs without following symlinks or reading local files."""
 
-import hashlib
 import json
 import plistlib
 import re
@@ -20,11 +19,6 @@ BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".icns", ".ico", ".pdf", ".w
 SECRET_SUFFIXES = {".p8", ".p12", ".pem", ".key", ".pfx"}
 CONFLICT = re.compile(r"^(?:<{7,}(?:\s|$)|>{7,}(?:\s|$)|\|{7,}(?:\s|$)|={7,}$)")
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-# The upstream Sparkle license has separator lines and trailing spaces.
-# Only the exact, independently verified upstream blob is exempt from style checks.
-VERBATIM_LICENSES = {
-    "Licenses/Sparkle.txt": "abe6e04c37e0b94e3a25078b6fd4abdafc299af4",
-}
 
 
 def git(*args, cwd=None):
@@ -46,13 +40,11 @@ def inspect_blob(path, data):
     content = data.decode("utf-8")
   except UnicodeDecodeError:
     return ["invalid UTF-8 (unrecognized binary format or malformed text)"]
-  expected = VERBATIM_LICENSES.get(path.as_posix())
-  verbatim = expected == hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
   for number, line in enumerate(content.split("\n"), 1):
     line = line.removesuffix("\r")
-    if not verbatim and CONFLICT.match(line):
+    if CONFLICT.match(line):
       errors.append(f"line {number}: unresolved conflict marker")
-    if not verbatim and line.endswith((" ", "\t")) and not (
+    if line.endswith((" ", "\t")) and not (
         suffix == ".md" and re.search(r"[^ \t] {2}$", line)):
       errors.append(f"line {number}: trailing whitespace")
     if CONTROL.search(line) or "\r" in line:
@@ -128,13 +120,6 @@ class HygieneTests(unittest.TestCase):
     ]:
       with self.subTest(filename=filename, expected=expected):
         self.assertTrue(any(expected in error for error in inspect_blob(PurePosixPath(filename), data)))
-
-  def test_verbatim_license_exception(self):
-    path = PurePosixPath("Licenses/Sparkle.txt")
-    data = (Path(__file__).resolve().parents[1] / path).read_bytes()
-    self.assertEqual(inspect_blob(path, data), [])
-    self.assertTrue(inspect_blob(path, data + b"changed \n"))
-    self.assertTrue(inspect_blob(PurePosixPath("other.txt"), data + b"changed \n"))
 
   def test_tracked_snapshot(self):
     with tempfile.TemporaryDirectory() as directory:

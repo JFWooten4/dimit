@@ -22,7 +22,7 @@ private struct DisplayPipeline {
     // schedule mode is active; a no-op (no timer even runs) in the default
     // Manual mode. See ScheduleCoordinator's own doc comment.
     let scheduleCoordinator: ScheduleCoordinator
-    // C7. Mirrors the user's opt-in onto Sparkle; the only network code in
+    // C7. Mirrors the user's opt-in onto the Git updater; the only network code in
     // the app, inert until that opt-in is on (ARCHITECTURE.md §4).
     let updateController: UpdateController
 }

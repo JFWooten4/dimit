@@ -20,9 +20,9 @@ their scope, not a claim that every workflow has passed on a particular build.
 | [Address Sanitizer](../.github/workflows/address-sanitizer.yml) and [Thread Sanitizer](../.github/workflows/thread-sanitizer.yml) | Independent instrumented XCTest runs for memory and threading defects on exercised paths. Absence of a report is not proof that all races or memory errors are absent. |
 | [Application smoke tests](../.github/workflows/smoke.yml) | AppKit launch readiness, process survival, and clean termination via AppKit and SIGTERM in a disposable graphical session; diagnostic logs. A missing graphical session limits this evidence. |
 | [Release packaging](../.github/workflows/release-packaging.yml) | Ad-hoc Release build, signature and architecture checks, ZIP and DMG contents, and installer artwork and layout files. This is not Developer ID notarization or end-user Gatekeeper verification. |
-| [Shell scripts](../.github/workflows/shell-scripts.yml) | Bash syntax, ShellCheck, and fixture-based bootstrap, build, packaging, signing guard, and appcast regression tests without real signing or uploads. |
+| [Shell scripts](../.github/workflows/shell-scripts.yml) | Bash syntax, ShellCheck, and fixture-based bootstrap, build, packaging, signing guard, and source-update regression tests without real signing or uploads. |
 | [Project generation](../.github/workflows/project-reproducibility.yml), [resources](../.github/workflows/resources.yml), and [localization](../.github/workflows/localization.yml) | Project generation checks, configuration and bundle validation, asset compilation, and string and localized resource integrity. |
-| [Documentation](../.github/workflows/documentation.yml), [website](../.github/workflows/website.yml), [repository hygiene](../.github/workflows/repository-hygiene.yml), and [workflow security](../.github/workflows/workflow-security.yml) | Static content, structure, links, appcast, repository hygiene, and workflow policy checks. None exercises a physical display or proves a release was published. |
+| [Documentation](../.github/workflows/documentation.yml), [website](../.github/workflows/website.yml), [repository hygiene](../.github/workflows/repository-hygiene.yml), and [workflow security](../.github/workflows/workflow-security.yml) | Static content, structure, links, repository hygiene, and workflow policy checks. None exercises a physical display or proves a release was published. |
 | [License compliance](../.github/workflows/license-compliance.yml) | Verifies preserved license texts, third-party notices, and resolved Swift dependency license compatibility. Release packaging checks the bundled notices. These checks are not a legal compliance determination. |
 
 Inspect the Actions run for the exact commit, including failed, cancelled,
@@ -96,7 +96,6 @@ narrow exceptions as [Shell scripts](../.github/workflows/shell-scripts.yml):
       bash -n "$script" || exit 1
       case "$script" in
         scripts/lib.sh) shellcheck -x -P . --exclude=SC2034 "$script" || exit 1 ;;
-        scripts/make_appcast.sh) shellcheck -x -P . --exclude=SC2012 "$script" || exit 1 ;;
         *) shellcheck -x -P . "$script" || exit 1 ;;
       esac
     done < <(git ls-files -z -- '*.sh')

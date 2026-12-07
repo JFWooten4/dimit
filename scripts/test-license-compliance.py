@@ -53,7 +53,7 @@ class LicenseTests(unittest.TestCase):
             CHECK.verify_project(self.project, self.manifest)
 
     def test_changed_declared_version(self):
-        self.project["packages"]["Sparkle"]["exactVersion"] = "99.0.0"
+        self.project["packages"]["KeyboardShortcuts"]["exactVersion"] = "99.0.0"
         with self.assertRaisesRegex(ValueError, "version changed"):
             CHECK.verify_project(self.project, self.manifest)
 
@@ -73,7 +73,7 @@ class LicenseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "Licenses").mkdir()
-            self.manifest["sparkle"]["license"] = "Unknown"
+            self.manifest["keyboardshortcuts"]["license"] = "Unknown"
             (root / "Licenses/manifest.json").write_text(json.dumps(self.manifest))
             with self.assertRaisesRegex(ValueError, "unreviewed license"):
                 CHECK.load_manifest(root)
@@ -88,7 +88,7 @@ class LicenseTests(unittest.TestCase):
             for path in (CHECK.ROOT / "Licenses").iterdir():
                 (resources / "Licenses" / path.name).write_bytes(path.read_bytes())
             CHECK.verify_bundle(CHECK.ROOT, bundle, self.manifest)
-            (resources / "Licenses/Sparkle.txt").unlink()
+            (resources / "Licenses/KeyboardShortcuts.txt").unlink()
             with self.assertRaisesRegex(ValueError, "Missing packaged notice"):
                 CHECK.verify_bundle(CHECK.ROOT, bundle, self.manifest)
 

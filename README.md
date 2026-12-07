@@ -16,9 +16,9 @@ app that warms your screen down to pure red, dims it in software, and offers a
 PWM-Safe mode that holds supported backlights at 100%. Two sliders, three
 presets, one ON/OFF button. English, Uzbek (Latin), and Russian.
 
-[Download from GitHub Releases](https://github.com/azakapro/dimit/releases),
+[Download from GitHub Releases](https://github.com/JFWooten4/dimit/releases),
 or [build it yourself](#how-to-build). Every feature is free: no accounts,
-licence keys, activation, or telemetry.
+license keys, activation, or telemetry.
 
 - **Warmth from 6500K to “0K”.** The display's gamma tables produce the tint;
   “0K” is a name for pure red, not a physical temperature.
@@ -36,14 +36,15 @@ licence keys, activation, or telemetry.
   a new cycle upon wake; logging out or restarting also starts a new session.
   Enable **Launch at Login** to start the timer at login rather than first
   opening Dimit manually. The final phase holds until the next cycle.
-- **Restore Colours** is available from the menu. OFF, quit, signal handlers,
+- **Restore Colors** is available from the menu. OFF, quit, signal handlers,
   and launch restore the gamma tables; restoration on relaunch also handles a
   force-killed process.
 
-The app makes no network requests unless you enable automatic updates or
-explicitly choose **Check for Updates…**. Sparkle uses the
-[GitHub Pages appcast](https://azakapro.github.io/dimit/appcast.xml) and release
-assets for updates. Automatic checks are off by default. No Accessibility,
+The app makes no network requests unless you enable automatic update checks or
+choose **Check for Updates…**. Select your trusted local Git checkout once;
+Dimit checks its tracked branch, offers to build a new revision, and restarts
+after installation. No editor needs to be open. Automatic checks are off by
+default; Xcode and XcodeGen are required for source updates. No Accessibility,
 Screen Recording, or administrator permission is required; Location is requested
 only when you press **Use my location**.
 
@@ -53,7 +54,7 @@ Requires **macOS 13 or later**, on Apple silicon or Intel; the release build is
 universal. This is the deployment target, not a claim that every version has
 been tested. See the systems and limitations below.
 
-1. Download the DMG attached to a [GitHub Release](https://github.com/azakapro/dimit/releases).
+1. Download the DMG attached to a [GitHub Release](https://github.com/JFWooten4/dimit/releases).
 2. Open it and drag **Dimit.app** into **Applications**.
 3. The current v0.6 beta is ad-hoc signed and **not notarized**. After downloading
    it from this repository, remove its quarantine flag in Terminal:
@@ -84,17 +85,17 @@ macOS 13 and 14, Intel hardware, and other display combinations still need repor
 
 ## Known limitations
 
-- **macOS 26 colour bug.** On some Macs, macOS 26 stores a gamma change and reports
-  success while the screen keeps its normal colours. Tracked Apple reports are
+- **macOS 26 color bug.** On some Macs, macOS 26 stores a gamma change and reports
+  success while the screen keeps its normal colors. Tracked Apple reports are
   **FB18559786, FB19136488, and FB22273730**; the evidence and Apple's forum threads
   are in [CLAUDE.md §3.3](CLAUDE.md#33-gamma-tables-gammacontrollerswift) and
   [QA](docs/QA.md). Turning off automatic brightness in System Settings → Displays
   helps on many of them. Every Mac we have been able to test on works, so this is
   Apple's evidence rather than ours. Dimit has no tint fallback: where the bug does
-  hit, dimming and PWM-Safe still work but colours do not change, and **pinning the
+  hit, dimming and PWM-Safe still work but colors do not change, and **pinning the
   backlight without working gamma dimming makes the screen brighter**.
 - **Capture with other recorders.** Screenshots, QuickTime recordings and Zoom shares
-  show normal colours on the Macs tested; screenshots were also checked below 30%,
+  show normal colors on the Macs tested; screenshots were also checked below 30%,
   where dimming uses an overlay window, and the overlay does not appear in them.
   `sharingType = .none` is what excludes it, and Apple describes that as legacy with
   no guarantee against ScreenCaptureKit — OBS-class recorders, and recordings or
@@ -113,7 +114,7 @@ Swift 6 toolchain in **Swift 5 language mode**. Bootstrap installs XcodeGen via
 Homebrew if it is missing, then generates the project:
 
 ```bash
-git clone https://github.com/azakapro/dimit.git
+git clone https://github.com/JFWooten4/dimit.git
 cd dimit
 scripts/bootstrap.sh
 xcodebuild test -project Dimit.xcodeproj -scheme Dimit -destination 'platform=macOS'
@@ -126,9 +127,7 @@ app and verifies that the artifact launches and exits cleanly. The result is
 For local debugging, open `Dimit.xcodeproj` and run the Dimit scheme.
 
 `Dimit.xcodeproj` is generated and gitignored: edit `project.yml`, then re-run
-bootstrap. The two existing Swift packages are pinned:
-[KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) and
-[Sparkle](https://github.com/sparkle-project/Sparkle).
+bootstrap. The KeyboardShortcuts Swift package is pinned for reproducible builds.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md), [the engineering spec](CLAUDE.md), and
 [the architecture](docs/ARCHITECTURE.md) before changing display code. On a new
@@ -139,9 +138,9 @@ macOS build, run `swift scripts/gamma_spike.swift` before trusting gamma results
 
 [Open a bug report](https://github.com/azakapro/dimit/issues/new?template=bug_report.md)
 with the app version, Mac model, macOS version, display and connection, steps,
-and expected versus actual behaviour. **Do not paste serial numbers** or precise
+and expected versus actual behavior. **Do not paste serial numbers** or precise
 personal coordinates. Review copied diagnostics and screenshots before sharing.
-For colour issues, describe the physical screen; screenshots cannot prove a gamma tint.
+For color issues, describe the physical screen; screenshots cannot prove a gamma tint.
 [The tester checklist](docs/TESTING_CHECKLIST.md) lists useful hardware checks.
 
 ## Support
@@ -150,6 +149,6 @@ Dimit is free and always will be. If it earned a place in your menu bar,
 [you can buy me a coffee](https://buymeacoffee.com/azakapro) — entirely optional,
 and it unlocks nothing, because there is nothing to unlock.
 
-## Licence
+## License
 
-This modified fork is distributed under the [GNU Affero General Public License, version 3](LICENSE). Original Dimit: Copyright © 2026 Azizullo Temirov; the [upstream MIT licence](LICENSE-base) is preserved verbatim. See [third-party notices](Licenses/NOTICE.md) for the pinned dependencies and corresponding-source information. Download and update links above refer to the upstream project, not to binaries of this fork.
+This modified fork is distributed under the [GNU Affero General Public License, version 3](LICENSE). Original Dimit: Copyright © 2026 Azizullo Temirov; the [upstream MIT license](LICENSE-base) is preserved verbatim. See [third-party notices](Licenses/NOTICE.md) for the pinned dependencies and corresponding-source information.

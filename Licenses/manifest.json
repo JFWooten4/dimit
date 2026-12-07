@@ -7,14 +7,5 @@
     "checkoutNotice": "license",
     "notice": "KeyboardShortcuts.txt",
     "blob": "fa7ceba3eb4a9657a9db7f3ffca4e4e97a9019de"
-  },
-  "sparkle": {
-    "name": "Sparkle",
-    "location": "https://github.com/sparkle-project/Sparkle",
-    "version": "2.9.6",
-    "license": "MIT AND BSD-2-Clause AND Zlib",
-    "checkoutNotice": "LICENSE",
-    "notice": "Sparkle.txt",
-    "blob": "abe6e04c37e0b94e3a25078b6fd4abdafc299af4"
   }
 }

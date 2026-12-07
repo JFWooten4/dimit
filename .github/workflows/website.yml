@@ -26,5 +26,5 @@ jobs:
           persist-credentials: false
       - name: Test validator
         run: python3 scripts/test-validate-website.py
-      - name: Validate static website and appcast
+      - name: Validate static website
         run: python3 scripts/validate-website.py

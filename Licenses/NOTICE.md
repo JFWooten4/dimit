@@ -15,12 +15,6 @@ from the original material.
 - KeyboardShortcuts 1.9.4 — MIT; Sindre Sorhus. Full notice:
   KeyboardShortcuts.txt. Source:
   https://github.com/sindresorhus/KeyboardShortcuts/tree/v1.9.4
-- Sparkle 2.9.6 — MIT, with bundled permissively licensed components. Full
-  notice: Sparkle.txt. Source:
-  https://github.com/sparkle-project/Sparkle/tree/2.9.6
-  The full notice includes bsdiff/bspatch (Colin Percival, BSD-2-Clause),
-  sais-lite (Yuta Mori, MIT), Ed25519 (Orson Peters, Zlib), and
-  SUSignatureVerifier (Mark Hamlin, BSD-2-Clause).
 
 The third-party materials retain their own license terms. The notices are
 included with the application in Contents/Resources/Licenses, alongside
