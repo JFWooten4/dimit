@@ -224,14 +224,14 @@ final class LayoutRenderTests: XCTestCase {
             let labels = expected[locale]!
             let view = popover(locale: locale, osMajorVersion: 26)
             withAccessibilityTree(view) { nodes in
-                let sliders = nodes.filter { $0.accessibilityRole() == .slider }
+                let sliders = nodes.filter { accessibilityRole($0) == NSAccessibility.Role.slider.rawValue }
                 XCTAssertEqual(sliders.count, 2, "\(locale): both sliders must be discoverable")
                 for label in labels.prefix(2) {
                     XCTAssertTrue(sliders.contains { hasName($0, label) },
                                   "\(locale): missing accessible slider \(label)")
                 }
                 XCTAssertTrue(nodes.contains {
-                    $0.accessibilityRole() == .button && hasName($0, labels[2])
+                    accessibilityRole($0) == NSAccessibility.Role.button.rawValue && hasName($0, labels[2])
                 }, "\(locale): gear button must have a localized accessible name")
             }
         }
@@ -259,12 +259,34 @@ final class LayoutRenderTests: XCTestCase {
         }
     }
 
-    private func hasName(_ node: NSAccessibilityProtocol, _ name: String) -> Bool {
-        node.accessibilityLabel() == name || node.accessibilityTitle() == name
+    // SwiftUI can vend Objective-C accessibility proxies that implement
+    // AppKit's accessibility selectors without declaring NSAccessibilityProtocol.
+    // Do not discard those objects before inspecting their roles or children.
+    private func accessibilityValue(
+        _ node: NSObject, selector: String, attribute: String
+    ) -> Any? {
+        let method = NSSelectorFromString(selector)
+        if node.responds(to: method),
+           let value = node.perform(method)?.takeUnretainedValue() {
+            return value
+        }
+        // AppKit also supports the older attribute-based accessibility API.
+        let legacyMethod = NSSelectorFromString("accessibilityAttributeValue:")
+        guard node.responds(to: legacyMethod) else { return nil }
+        return node.perform(legacyMethod, with: attribute as NSString)?.takeUnretainedValue()
+    }
+
+    private func accessibilityRole(_ node: NSObject) -> String? {
+        accessibilityValue(node, selector: "accessibilityRole", attribute: "AXRole") as? String
+    }
+
+    private func hasName(_ node: NSObject, _ name: String) -> Bool {
+        accessibilityValue(node, selector: "accessibilityLabel", attribute: "AXDescription") as? String == name
+            || accessibilityValue(node, selector: "accessibilityTitle", attribute: "AXTitle") as? String == name
     }
 
     private func withAccessibilityTree<V: View>(
-        _ view: V, inspect: ([NSAccessibilityProtocol]) -> Void
+        _ view: V, inspect: ([NSObject]) -> Void
     ) {
         let hosting = NSHostingView(rootView: view)
         let size = hosting.fittingSize
@@ -273,9 +295,10 @@ final class LayoutRenderTests: XCTestCase {
         window.isReleasedWhenClosed = false
         window.contentView = hosting
         hosting.frame = CGRect(origin: .zero, size: size)
-        // SwiftUI does not necessarily publish accessibility descendants
-        // for a detached or never-ordered window. Exercise a real window
-        // and give AppKit a chance to finish its accessibility layout.
+        // Real, visible AppKit window: the menu-bar agent need not already
+        // be active when its hosted tests start on a CI runner.
+        window.center()
+        NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         defer {
             window.orderOut(nil)
@@ -284,19 +307,33 @@ final class LayoutRenderTests: XCTestCase {
         hosting.layoutSubtreeIfNeeded()
         window.displayIfNeeded()
 
-        func collectNodes() -> [NSAccessibilityProtocol] {
-            var nodes: [NSAccessibilityProtocol] = []
+        func collectNodes() -> [NSObject] {
+            var nodes: [NSObject] = []
             var visited = Set<ObjectIdentifier>()
             func visit(_ object: Any) {
-                guard let node = object as? NSAccessibilityProtocol,
-                      visited.insert(ObjectIdentifier(node as AnyObject)).inserted else { return }
+                guard let node = object as? NSObject,
+                      visited.insert(ObjectIdentifier(node)).inserted else { return }
                 nodes.append(node)
-                let children = node.accessibilityChildren() ?? []
+                let children = accessibilityValue(
+                    node, selector: "accessibilityChildren", attribute: "AXChildren"
+                ) as? [Any] ?? []
                 for child in children {
                     visit(child)
                 }
-                // AppKit can hide hosting/group containers from the
-                // accessibility hierarchy while exposing their descendants.
+                let navigationChildren = accessibilityValue(
+                    node, selector: "accessibilityChildrenInNavigationOrder",
+                    attribute: "AXChildrenInNavigationOrder"
+                ) as? [Any] ?? []
+                for child in navigationChildren {
+                    visit(child)
+                }
+                // The hosting view and its AppKit descendants may be
+                // ignored containers rather than accessibility elements.
+                if let view = node as? NSView {
+                    for subview in view.subviews {
+                        visit(subview)
+                    }
+                }
                 for child in NSAccessibility.unignoredChildren(from: children) {
                     visit(child)
                 }
@@ -309,9 +346,10 @@ final class LayoutRenderTests: XCTestCase {
             return nodes
         }
 
-        let deadline = Date().addingTimeInterval(2)
+        let deadline = Date().addingTimeInterval(3)
         var nodes = collectNodes()
-        while !nodes.contains(where: { $0.accessibilityRole() == .slider }), Date() < deadline {
+        while nodes.filter({ accessibilityRole($0) == NSAccessibility.Role.slider.rawValue }).count < 2,
+              Date() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
             hosting.layoutSubtreeIfNeeded()
             nodes = collectNodes()
