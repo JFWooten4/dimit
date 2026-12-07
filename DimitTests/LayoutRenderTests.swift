@@ -297,13 +297,13 @@ final class LayoutRenderTests: XCTestCase {
                 }
                 // AppKit can hide hosting/group containers from the
                 // accessibility hierarchy while exposing their descendants.
-                for child in NSAccessibilityUnignoredChildren(children) {
+                for child in NSAccessibility.unignoredChildren(from: children) {
                     visit(child)
                 }
             }
             visit(window)
             visit(hosting)
-            for child in NSAccessibilityUnignoredChildren([hosting]) {
+            for child in NSAccessibility.unignoredChildren(from: [hosting]) {
                 visit(child)
             }
             return nodes
