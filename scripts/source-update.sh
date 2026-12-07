@@ -44,7 +44,7 @@ case "$mode" in
         branch=$(git symbolic-ref HEAD)
         git worktree add --detach "$work" "$target" >&2
         # The existing app is still running. The installer smoke-tests after quit.
-        (cd "$work"; DIMIT_STAGE_UPDATE=1 DIMIT_SIGN_IDENTITY= DIMIT_TEAM_ID= bash scripts/build.sh) >&2
+        (cd "$work"; DIMIT_STAGE_UPDATE=1 DIMIT_SIGN_IDENTITY='' DIMIT_TEAM_ID='' bash scripts/build.sh) >&2
         /usr/bin/codesign --verify --deep --strict "$work/build/release/Dimit.app"
         [ "$(/usr/libexec/PlistBuddy -c "Print :DimitSourceRevision" "$work/build/release/Dimit.app/Contents/Info.plist")" = "$target" ] || fail "Built app revision mismatch"
         /usr/bin/ditto "$work/build/release/Dimit.app" "$stage/Dimit.app"

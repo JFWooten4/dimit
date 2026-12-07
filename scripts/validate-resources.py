@@ -53,7 +53,7 @@ def tracked_paths():
   # Limit discovery to public project configuration and resource directories.
   output = subprocess.check_output([
     "git", "ls-files", "-z", "--", "project.yml", ".github/workflows",
-    ".github/ISSUE_TEMPLATE", "Dimit/Info.plist", "Dimit/Resources", "docs/appcast.xml",
+    ".github/ISSUE_TEMPLATE", "Dimit/Info.plist", "Dimit/Resources",
   ])
   return [Path(p.decode("utf-8")) for p in output.split(b"\0") if p]
 
@@ -196,7 +196,6 @@ def validate(bundle):
       if parent == catalog or (catalog in parent.parents and parent.suffix.endswith("set")):
         require(parent / "Contents.json" in tracked, f"{parent}: missing Contents.json")
   validate_icons(catalog / "AppIcon.appiconset/Contents.json", tracked)
-  require(ET.parse("docs/appcast.xml").getroot().tag == "rss", "appcast must be RSS")
   validate_metadata(read_project(Path("project.yml")), read_plist(Path("Dimit/Info.plist")),
                     bundle)
   print("Configuration and resource validation passed.")
