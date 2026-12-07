@@ -53,7 +53,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On macOS 26 an Apple bug can stop Dimit from changing your screen's colours on some Macs. Turning off automatic brightness in System Settings → Displays fixes it on many of them."
+            "value": "On macOS 26 an Apple bug can stop Dimit from changing your screen's colors on some Macs. Turning off automatic brightness in System Settings → Displays fixes it on many of them."
           }
         },
         "ru": {
@@ -97,7 +97,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colours not changing?"
+            "value": "Colors not changing?"
           }
         },
         "ru": {
@@ -449,7 +449,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore Colours"
+            "value": "Restore Colors"
           }
         },
         "ru": {
@@ -537,7 +537,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Screenshots, recordings and calls keep their normal colours."
+            "value": "Screenshots, recordings and calls keep their normal colors."
           }
         },
         "ru": {

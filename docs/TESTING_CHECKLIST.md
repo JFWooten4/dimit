@@ -14,17 +14,17 @@ Thank you for trying it. This takes 15–20 minutes. Please do the steps in orde
 
 Tick each one; write a sentence if anything was different.
 
-**Colour**
+**Color**
 - [ ] Turn it **ON** and drag Warmth all the way left (0K). The whole screen is deep red.
-- [ ] Turn it **OFF**. Colours are back to normal immediately.
+- [ ] Turn it **OFF**. Colors are back to normal immediately.
 - [ ] Take a screenshot (⌘⇧4) while red. Open it: it is **not** red. *(Expected — that's the point.)*
 - [ ] Record a short screen recording (⌘⇧5) while red and play it back: **not** red.
-- [ ] If you can: share your screen in Zoom / Google Meet / Teams while red. The other side sees **normal** colours. Say which app.
+- [ ] If you can: share your screen in Zoom / Google Meet / Teams while red. The other side sees **normal** colors. Say which app.
 - [ ] Drag Brightness below 30%. The screen gets darker than the keyboard keys allow. Take a screenshot: it should look **normal**, not dark. *(Confirmed on the Macs tested so far — tell us if yours differs.)*
 
 **Safety**
-- [ ] Quit Dimit from its menu while red. Colours restore.
-- [ ] Turn it on, then force-quit it (Activity Monitor → Dimit → Quit → Force Quit). Colours go back to normal the moment it dies? Relaunch it: it remembers it was ON and the tint comes back — then turn it OFF and colours are normal.
+- [ ] Quit Dimit from its menu while red. Colors restore.
+- [ ] Turn it on, then force-quit it (Activity Monitor → Dimit → Quit → Force Quit). Colors go back to normal the moment it dies? Relaunch it: it remembers it was ON and the tint comes back — then turn it OFF and colors are normal.
 - [ ] Turn it on, close the lid or put the Mac to sleep, wake it. The tint is still there (or comes back within a second).
 - [ ] If you have an external monitor: plug it in and unplug it while ON. Both screens tint; nothing crashes.
 

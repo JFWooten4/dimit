@@ -5,7 +5,7 @@
 # docs/RELEASE.md §1:
 #
 #   1. zip the app  → notarytool submit --wait  → stapler staple the .app
-#   2. re-zip the stapled app                    → build/release/Dimit-<v>.zip  (Sparkle release asset)
+#   2. re-zip the stapled app                    → build/release/Dimit-<v>.zip  (optional release asset)
 #   3. scripts/build_dmg.sh from the stapled app → notarytool submit --wait → stapler staple the .dmg
 #
 # One-time setup, by the account holder (never commit these values):
@@ -37,7 +37,7 @@ xcrun notarytool submit "$SUBMIT_ZIP" --keychain-profile "$PROFILE" --wait
 rm -f "$SUBMIT_ZIP"
 xcrun stapler staple "$APP"
 
-# 2. The Sparkle zip, from the stapled app (replaces build.sh's unstapled one).
+# 2. The release zip, from the stapled app (replaces build.sh's unstapled one).
 ditto -c -k --keepParent "$APP" "$OUT/Dimit-$VERSION.zip"
 
 # 3. The DMG, from the stapled app.
@@ -47,4 +47,4 @@ xcrun notarytool submit "$DMG" --keychain-profile "$PROFILE" --wait
 xcrun stapler staple "$DMG"
 
 spctl --assess --type execute --verbose=2 "$APP" 2>&1 | tail -1 || true
-echo "notarized and stapled: $APP, $DMG; Sparkle zip refreshed: $OUT/Dimit-$VERSION.zip"
+echo "notarized and stapled: $APP, $DMG; release zip refreshed: $OUT/Dimit-$VERSION.zip"

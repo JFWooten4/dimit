@@ -8,7 +8,7 @@ Rewritten 2026-09-09 for MVP-first; **free, MIT-licensed distribution decided 20
 |---|---|
 | 2026-09-08 | Product name **Dimit**, bundle ID `app.dimit.mac`, author **Azizullo Temirov**. |
 | 2026-09-09 | MVP-first: cycles C0–C3 are the display engine and ship as a zip to beta testers before release infrastructure. |
-| 2026-09-10 | **Free and open source under MIT.** The README is the product page; downloads come from [GitHub Releases](https://github.com/azakapro/dimit/releases). Sparkle remains opt-in, using `https://azakapro.github.io/dimit/appcast.xml`, served from `docs/` on `main` through GitHub Pages. Optional Buy Me a Coffee support (placeholder handle at the time of this decision; see the README for the current link) buys no features. No accounts, licence keys, trial, activation, telemetry or application server. The maintainer changes repository visibility after reviewing the conversion. |
+| 2026-09-10 | **Free and open source under MIT.** The README is the product page; downloads come from [GitHub Releases](https://github.com/azakapro/dimit/releases). Sparkle remains opt-in, using `https://azakapro.github.io/dimit/appcast.xml`, served from `docs/` on `main` through GitHub Pages. Optional Buy Me a Coffee support (placeholder handle at the time of this decision; see the README for the current link) buys no features. No accounts, license keys, trial, activation, telemetry or application server. The maintainer changes repository visibility after reviewing the conversion. |
 
 ## 1. Versions
 
@@ -48,13 +48,13 @@ Every cycle starts with this prompt to Claude Code, with the cycle number filled
 
 ### C2 — Display engine · Opus 5 · ~16 h — ✅ merged 2026-09-09 (#2)
 
-**In:** `DisplayModels`, `DisplayManager` (enumerate, UUID keying, reconfiguration callback, wake notifications with 1.0 s re-apply), `GammaController` (baseline read once per display UUID, table build per ARCHITECTURE §2.4, apply, read-back mismatch counter), `Applier` (diff against last applied), restore on OFF, `applicationWillTerminate`, SIGTERM/SIGINT, and **on launch before anything else**. "Restore colours" item in the right-click menu.
+**In:** `DisplayModels`, `DisplayManager` (enumerate, UUID keying, reconfiguration callback, wake notifications with 1.0 s re-apply), `GammaController` (baseline read once per display UUID, table build per ARCHITECTURE §2.4, apply, read-back mismatch counter), `Applier` (diff against last applied), restore on OFF, `applicationWillTerminate`, SIGTERM/SIGINT, and **on launch before anything else**. "Restore colors" item in the right-click menu.
 **Out:** brightness backends, overlay, PWM, fallback mode.
 **Done when (by hand, rows in QA.md):** 0K is pure red on the built-in display and on the home monitor when plugged in; ⌘⇧4 screenshot at 0K is not red; QuickTime recording not red; unplug/replug monitor while ON re-applies; sleep/wake re-applies within ~1 s; quit restores; `kill -9` then relaunch restores; idle CPU < 0.5% over 5 min; slider feels instant. *(The external-monitor and sleep/wake rows are still the **pending** rows in QA.md — maintainer hardware only.)*
 
 ### C3 — PWM-Safe and extreme dim · Opus 5 · ~18 h → tag **v0.1** — ✅ merged 2026-09-09 (#3), tagged `v0.1`
 
-**In:** `BrightnessBackend` protocol and the backends from ARCHITECTURE §2.5, `PWMSafeCoordinator` state machine **with tests against a fake backend**, 5 s poll only while pinned, brightness-key detection toast once per session. `OverlayDimmer` per screen for brightness 10–30% (`sharingType = .none` before ordering front, recreated on reconfiguration). Fallback mode. Auto-brightness banner (no detection key exists on macOS 27; shown once on macOS ≥ 26 at first ON, dismissable forever — superseded 2026-09-11 by a collapsed "Colours not changing?" disclosure, CLAUDE.md §3.3). Battery note string. Menu-bar icon states.
+**In:** `BrightnessBackend` protocol and the backends from ARCHITECTURE §2.5, `PWMSafeCoordinator` state machine **with tests against a fake backend**, 5 s poll only while pinned, brightness-key detection toast once per session. `OverlayDimmer` per screen for brightness 10–30% (`sharingType = .none` before ordering front, recreated on reconfiguration). Fallback mode. Auto-brightness banner (no detection key exists on macOS 27; shown once on macOS ≥ 26 at first ON, dismissable forever — superseded 2026-09-11 by a collapsed "Colors not changing?" disclosure, CLAUDE.md §3.3). Battery note string. Menu-bar icon states.
 **Out:** Settings window, hotkeys, login item, schedule.
 **Done when:** PWM-Safe on the built-in display shows `pinned`; pressing F1 while pinned re-pins within 5 s and shows the toast once; disabling restores the previous hardware brightness; brightness 10% works via overlay and a screenshot at 10% is **not** dark; Fallback mode makes the screen red and a screenshot **is** red; all C2 rows still pass; tests pass.
 
@@ -62,7 +62,7 @@ Every cycle starts with this prompt to Claude Code, with the cycle number filled
 
 ### C4 — Daily-use polish · Sonnet 5 · ~12 h → **v0.2** — ✅ merged 2026-09-09 (#4), tagged `v0.2`
 
-**In:** `SettingsView` with tabs General / Displays / Advanced (per ARCHITECTURE §10), `HotkeyManager` with `KeyboardShortcuts` (toggle ⌃⌥⌘Z, cycle presets, warmth ±, brightness ±), launch at login via `SMAppService`, 3-step onboarding with "Restore colours" button, `DiagnosticsBundle` copied to clipboard, language override, preset editing + reset, VoiceOver labels on every control in three languages, full keyboard operation of the popover.
+**In:** `SettingsView` with tabs General / Displays / Advanced (per ARCHITECTURE §10), `HotkeyManager` with `KeyboardShortcuts` (toggle ⌃⌥⌘Z, cycle presets, warmth ±, brightness ±), launch at login via `SMAppService`, 3-step onboarding with "Restore colors" button, `DiagnosticsBundle` copied to clipboard, language override, preset editing + reset, VoiceOver labels on every control in three languages, full keyboard operation of the popover.
 **Out:** schedule, DDC.
 **Done when:** every hotkey works while another app is frontmost; login item toggles and survives reboot; onboarding shows once; VoiceOver reads every control in all three languages; no new permission prompts appeared.
 
@@ -85,13 +85,13 @@ Every cycle starts with this prompt to Claude Code, with the cycle number filled
 
 ### C7 — Free MIT distribution and opt-in updates · Sonnet 5 → **v1.0** — Sparkle and cleanup landed 2026-09-10 (#9); release gates remain open
 
-**In:** MIT `LICENSE` with copyright `2026 Azizullo Temirov`; README as the product page, with a demo, GitHub Releases installation, tested systems, honest limitations, build instructions, bug reporting and licence. A short optional Buy Me a Coffee link belongs in the README only and buys no features. `CONTRIBUTING.md` and a bug-report template request useful hardware evidence without serial numbers. DMGs and Sparkle ZIPs are attached to [GitHub Releases](https://github.com/azakapro/dimit/releases). `scripts/make_appcast.sh` produces `docs/appcast.xml`; GitHub Pages serves `docs/` on `main` at `https://azakapro.github.io/dimit/appcast.xml`, keeping the small feed in the same reviewed tree as the release instructions. Sparkle 2 remains **opt-in** per ARCHITECTURE §4: EdDSA private key in the Keychain, `SUFeedURL`/`SUPublicEDKey` in Info.plist, `SUEnableAutomaticChecks` false, `updateChecksEnabled` → `automaticallyChecksForUpdates`, and the existing explicit “Check for Updates…” action. Preserve the completed removal of unused activation strings, logging and tests. `docs/RELEASE.md` documents attaching release assets and publishing the appcast. Keep hardware QA, Apple bug references and authorship while removing private material.
+**In:** Historical C7 distribution used Sparkle. The current fork instead builds updates from a trusted local Git checkout; see [release instructions](RELEASE.md). Hardware QA, Apple bug references, and authorship are retained.
 **Out:** feature gating, accounts, telemetry, an application server, support links in the app UI, new dependencies, network calls or permission prompts, Windows, and changing repository visibility before maintainer review.
 **Done when:**
 
-- The MIT licence and user documentation are present, and every product claim stays within the evidence in `docs/QA.md`.
+- The MIT license and user documentation are present, and every product claim stays within the evidence in `docs/QA.md`.
 - A fresh download of the DMG from GitHub Releases passes the C6 install checklist; ad-hoc beta instructions retain the quarantine-removal step until a notarized artifact replaces them.
-- The appcast is reachable at the Pages URL and refers to signed ZIP assets on GitHub Releases; Sparkle finds a test update only after consent to a check. Automatic checks stay disabled until opted in, and a 10-minute idle run with opt-in off shows **no** outbound connection from Dimit.
+- Source update checks occur only after explicit request or opt-in; installation requires consent. A clean fast-forward build and relaunch must be verified on macOS.
 - `xcodebuild test` and `scripts/build.sh` pass; the release artifact survives the script's launch check. Record test counts and any hardware checks actually run, leaving unverified rows pending.
 - New or changed app strings have en/uz/ru entries, with uz/ru marked `needs_review` until a fluent reviewer approves them; the existing translation-review backlog remains explicit.
 - The `v1.0` release is Developer-ID signed and notarized, with remaining release gates in `docs/RELEASE.md` closed. GitHub Pages serves `docs/` on `main`; no separate product website is required.
@@ -120,7 +120,7 @@ Sonnet 5 for skeleton, settings, schedule, scripts, docs. Opus 5 for anything th
 
 | Risk | Mitigation |
 |---|---|
-| Gamma silently ignored on some macOS 26 machines (Apple bug FB22273730, CLAUDE.md §3.3; documented by Apple DTS, never reproduced on hardware we can reach) | No in-app workaround since Fallback mode was removed (2026-09-10, maintainer decision); the popover's "Colours not changing?" disclosure and the README limitations tell an affected user the one step that helps on many machines; the C6 testers report per macOS version; the README says "tested on", not "works on every Mac". |
+| Gamma silently ignored on some macOS 26 machines (Apple bug FB22273730, CLAUDE.md §3.3; documented by Apple DTS, never reproduced on hardware we can reach) | No in-app workaround since Fallback mode was removed (2026-09-10, maintainer decision); the popover's "Colors not changing?" disclosure and the README limitations tell an affected user the one step that helps on many machines; the C6 testers report per macOS version; the README says "tested on", not "works on every Mac". |
 | DisplayServices symbols missing on a future macOS | The protocol returns `.unsupported`; PWM-Safe shows the unsupported string; ship anyway. |
 | Only one dev machine, on a beta OS | Testers' Macs from C6 onward are the real test bed; ask their macOS versions when sharing the DMG. |
 | Part-time slips | Cycles are one PR each; if one slips more than three days, cut scope inside the cycle rather than extending it. |
