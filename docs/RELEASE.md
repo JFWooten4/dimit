@@ -1,6 +1,6 @@
 # Releasing Dimit
 
-Dimit is free and open source under the MIT licence. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/azakapro/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
+Dimit is free and open source under the MIT license. `docs/index.html` is the product page (English, Uzbek, Russian) and the README serves developers; [GitHub Releases](https://github.com/azakapro/dimit/releases) hosts downloads, and GitHub Pages serves `docs/` — the landing page, the update feed and repository documentation. Builds and signing run on the maintainer's Mac; signing credentials stay in the login Keychain.
 
 ## 0. One-time setup
 
@@ -75,7 +75,7 @@ Check the **built artifact**, not only an Xcode run:
 
 ## 3. Ad-hoc beta builds
 
-Without `DIMIT_SIGN_IDENTITY`, `build.sh` produces an ad-hoc signed app. Skip `notarize.sh` (it refuses ad-hoc builds) and run `scripts/build_dmg.sh` instead. Publish the DMG only as a clearly labelled **GitHub prerelease**, with the current limitations and un-notarized status in its release notes. Never add an ad-hoc build to the appcast; the empty bootstrap feed stays empty until a signed release is ready.
+Without `DIMIT_SIGN_IDENTITY`, `build.sh` produces an ad-hoc signed app. Skip `notarize.sh` (it refuses ad-hoc builds) and run `scripts/build_dmg.sh` instead. Publish the DMG only as a clearly labeled **GitHub prerelease**, with the current limitations and un-notarized status in its release notes. Never add an ad-hoc build to the appcast; the empty bootstrap feed stays empty until a signed release is ready.
 
 **Ad-hoc builds have the hardened runtime off, on purpose.** With it on, library validation only lets a process load libraries signed by its own Team ID. An ad-hoc signature has none, so the embedded `Sparkle.framework` is refused and the app dies before `main()` (`Library not loaded … different Team IDs`). A beta once passed the static checks and failed this way. `build.sh` now runs every artifact for three seconds and fails if it dies; retain that check. The Developer ID path keeps the hardened runtime on and re-signs the embedded framework with the app's Team ID.
 

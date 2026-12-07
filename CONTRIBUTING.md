@@ -43,4 +43,4 @@ For documentation changes, run the [documentation checks](docs/DOCUMENTATION.md)
 See [CI and local checks](docs/CI.md) for the full check inventory, diagnostic
 artifacts, and commands to reproduce checks before opening a pull request.
 
-Contributions are made under the project's [MIT licence](LICENSE).
+Contributions are made under the project's [MIT license](LICENSE).

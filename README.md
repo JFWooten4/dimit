@@ -11,14 +11,14 @@
 
 See [CI and local checks](docs/CI.md) for all workflows, reports, and reproduction commands.
 
-**Free and open source under the MIT licence.** Dimit is a native macOS menu-bar
+**Free and open source under the MIT license.** Dimit is a native macOS menu-bar
 app that warms your screen down to pure red, dims it in software, and offers a
 PWM-Safe mode that holds supported backlights at 100%. Two sliders, three
 presets, one ON/OFF button. English, Uzbek (Latin), and Russian.
 
 [Download from GitHub Releases](https://github.com/azakapro/dimit/releases),
 or [build it yourself](#how-to-build). Every feature is free: no accounts,
-licence keys, activation, or telemetry.
+license keys, activation, or telemetry.
 
 - **Warmth from 6500K to “0K”.** The display's gamma tables produce the tint;
   “0K” is a name for pure red, not a physical temperature.
@@ -36,7 +36,7 @@ licence keys, activation, or telemetry.
   a new cycle upon wake; logging out or restarting also starts a new session.
   Enable **Launch at Login** to start the timer at login rather than first
   opening Dimit manually. The final phase holds until the next cycle.
-- **Restore Colours** is available from the menu. OFF, quit, signal handlers,
+- **Restore Colors** is available from the menu. OFF, quit, signal handlers,
   and launch restore the gamma tables; restoration on relaunch also handles a
   force-killed process.
 
@@ -84,17 +84,17 @@ macOS 13 and 14, Intel hardware, and other display combinations still need repor
 
 ## Known limitations
 
-- **macOS 26 colour bug.** On some Macs, macOS 26 stores a gamma change and reports
-  success while the screen keeps its normal colours. Tracked Apple reports are
+- **macOS 26 color bug.** On some Macs, macOS 26 stores a gamma change and reports
+  success while the screen keeps its normal colors. Tracked Apple reports are
   **FB18559786, FB19136488, and FB22273730**; the evidence and Apple's forum threads
   are in [CLAUDE.md §3.3](CLAUDE.md#33-gamma-tables-gammacontrollerswift) and
   [QA](docs/QA.md). Turning off automatic brightness in System Settings → Displays
   helps on many of them. Every Mac we have been able to test on works, so this is
   Apple's evidence rather than ours. Dimit has no tint fallback: where the bug does
-  hit, dimming and PWM-Safe still work but colours do not change, and **pinning the
+  hit, dimming and PWM-Safe still work but colors do not change, and **pinning the
   backlight without working gamma dimming makes the screen brighter**.
 - **Capture with other recorders.** Screenshots, QuickTime recordings and Zoom shares
-  show normal colours on the Macs tested; screenshots were also checked below 30%,
+  show normal colors on the Macs tested; screenshots were also checked below 30%,
   where dimming uses an overlay window, and the overlay does not appear in them.
   `sharingType = .none` is what excludes it, and Apple describes that as legacy with
   no guarantee against ScreenCaptureKit — OBS-class recorders, and recordings or
@@ -139,9 +139,9 @@ macOS build, run `swift scripts/gamma_spike.swift` before trusting gamma results
 
 [Open a bug report](https://github.com/azakapro/dimit/issues/new?template=bug_report.md)
 with the app version, Mac model, macOS version, display and connection, steps,
-and expected versus actual behaviour. **Do not paste serial numbers** or precise
+and expected versus actual behavior. **Do not paste serial numbers** or precise
 personal coordinates. Review copied diagnostics and screenshots before sharing.
-For colour issues, describe the physical screen; screenshots cannot prove a gamma tint.
+For color issues, describe the physical screen; screenshots cannot prove a gamma tint.
 [The tester checklist](docs/TESTING_CHECKLIST.md) lists useful hardware checks.
 
 ## Support
@@ -150,6 +150,6 @@ Dimit is free and always will be. If it earned a place in your menu bar,
 [you can buy me a coffee](https://buymeacoffee.com/azakapro) — entirely optional,
 and it unlocks nothing, because there is nothing to unlock.
 
-## Licence
+## License
 
 [MIT](LICENSE) · Copyright © 2026 Azizullo Temirov.

@@ -14,7 +14,7 @@
 <!--
   The landing page. Replaces the redirect that stood here after site/ was
   deleted: a GitHub repo is a poor first impression for the non-technical,
-  non-English audience this app is localised for, and reaching the DMG from
+  non-English audience this app is localized for, and reaching the DMG from
   the repo took four clicks.
 
   One self-contained file on purpose — no framework, no build step, no
@@ -93,10 +93,10 @@
       <img src="images/popover-on.png" alt="Dimit on at 2700K" loading="lazy" onerror="this.remove()">
     </div>
     <div class="feats">
-      <div class="f"><h3>Warmth, all the way to 0K</h3><p>Night Shift stops around 2500K and f.lux around 1900K. Dimit goes to a pure red \"0K\" — a name, not a physical temperature — by rewriting the display's colour tables, so the tint is applied by the graphics hardware itself.</p></div>
+      <div class="f"><h3>Warmth, all the way to 0K</h3><p>Night Shift stops around 2500K and f.lux around 1900K. Dimit goes to a pure red \"0K\" — a name, not a physical temperature — by rewriting the display's color tables, so the tint is applied by the graphics hardware itself.</p></div>
       <div class="f"><h3>Dimmer than the keys allow</h3><p>The brightness keys stop at the panel's minimum. Dimit dims in software from 100% down to 10%, on every connected display, with one slider.</p></div>
       <div class="f"><h3>PWM-Safe mode</h3><p>Many LED backlights dim by switching on and off very fast (PWM), which some people notice as flicker or strain. PWM-Safe keeps the backlight at 100% and does all dimming in software instead, so the backlight never pulses.</p></div>
-      <div class="f"><h3>Screenshots stay normal</h3><p>Because the tint lives in the display's colour tables, screenshots, screen recordings and screen shares show the real colours at any brightness. Verified with screenshots, QuickTime and Zoom.</p></div>
+      <div class="f"><h3>Screenshots stay normal</h3><p>Because the tint lives in the display's color tables, screenshots, screen recordings and screen shares show the real colors at any brightness. Verified with screenshots, QuickTime and Zoom.</p></div>
       <div class="f"><h3>Sunset to sunrise</h3><p>Warms up at sunset and turns itself off at sunrise, computed on your Mac from your city or, if you allow it once, your location. Nothing is sent anywhere. Fixed times work too.</p></div>
       <div class="f"><h3>Uzbek, Russian, English</h3><p>The whole app in three languages, switchable without a restart.</p></div>
     </div>
@@ -106,7 +106,7 @@
       <li>This beta is not notarised yet, so macOS will refuse to open it. Paste this into Terminal:<pre><code>xattr -dr com.apple.quarantine /Applications/Dimit.app</code></pre></li>
       <li>Then open Dimit. It lives in the <b>menu bar</b> — there is no Dock icon.</li>
     </ol>
-    <p class="note">If colours don’t change on <b>macOS 26</b>, turn off automatic brightness in System Settings → Displays — an Apple bug (FB22273730) affects some Macs. Dimming and PWM-Safe work regardless.</p>
+    <p class="note">If colors don’t change on <b>macOS 26</b>, turn off automatic brightness in System Settings → Displays — an Apple bug (FB22273730) affects some Macs. Dimming and PWM-Safe work regardless.</p>
     <p class="foot">Free and open source (MIT).
       <a href="https://github.com/azakapro/dimit">View source on GitHub</a> ·
       <a href="https://buymeacoffee.com/azakapro">Buy me a coffee</a>
