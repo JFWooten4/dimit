@@ -8,6 +8,5 @@ let package = Package(
   platforms: [.macOS(.v13)],
   dependencies: [
     .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "1.9.4"),
-    .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.6"),
   ]
 )
