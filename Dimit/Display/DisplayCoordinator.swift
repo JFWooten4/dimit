@@ -76,9 +76,13 @@ final class DisplayCoordinator {
         let currentUUIDs = Set(displays.map(\.uuid))
         if displaysChanged {
             // Wake/resolution changes can reset gamma without changing UUIDs
-            // or requested values. Restore before any new baseline is read,
-            // then invalidate the achieved commands and overlay backing stores.
-            gammaController.restoreAll()
+            // or requested values. Restore before any new baseline is read
+            // when the filter is active (or a previous apply is still
+            // recorded). When OFF, wake retries must not repeatedly reset
+            // another app's gamma table.
+            if appState.isOn || lastApplied.contains(where: { $0.gamma != nil }) {
+                gammaController.restoreAll()
+            }
             lastApplied = []
             overlayDimmer.handleDisplaysChanged()
             displaysChangedHook()

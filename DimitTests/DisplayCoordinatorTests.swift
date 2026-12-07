@@ -48,6 +48,22 @@ final class DisplayCoordinatorTests: XCTestCase {
         XCTAssertEqual(g.events, ["restore", "apply:a"])
         withExtendedLifetime(c) {}
     }
+    func test_laterWakeRefreshUsesCurrentOffState() {
+        let s = state(), d = Displays(), g = Gamma(), o = Overlay()
+        let c = DisplayCoordinator(appState: s, displayManager: d, gammaController: g,
+            pwmSafeCoordinator: PWMSafeCoordinator(backends: []), overlayDimmer: o)
+        drain()
+        d.displays = Array(d.displays) // First wake refresh while ON.
+        drain()
+        s.isOn = false // The user switches it OFF before a later refresh.
+        drain()
+        g.events = []
+        d.displays = Array(d.displays)
+        drain()
+        XCTAssertFalse(s.isOn)
+        XCTAssertTrue(g.events.isEmpty, "wake retries while OFF must not reset another app's gamma")
+        withExtendedLifetime(c) {}
+    }
     func test_sameUUIDReconfiguration_recreatesOverlay() {
         let s = state(), d = Displays(), g = Gamma(), o = Overlay()
         let c = DisplayCoordinator(appState: s, displayManager: d, gammaController: g,
