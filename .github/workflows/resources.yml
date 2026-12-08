@@ -30,6 +30,8 @@ jobs:
         run: |
           python3 scripts/test-validate-resources.py
           python3 scripts/validate-resources.py
+          python3 scripts/test-validate-updates.py
+          python3 scripts/validate-updates.py
 
   resources:
     name: Resources
@@ -62,4 +64,6 @@ jobs:
             -clonedSourcePackagesDirPath "$RUNNER_TEMP/dimit-source-packages" \
             -derivedDataPath "$RUNNER_TEMP/dimit-resources"
           python3 scripts/validate-resources.py --bundle \
+            "$RUNNER_TEMP/dimit-resources/Build/Products/Release/Dimit.app"
+          python3 scripts/validate-updates.py --bundle \
             "$RUNNER_TEMP/dimit-resources/Build/Products/Release/Dimit.app"
