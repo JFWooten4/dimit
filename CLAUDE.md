@@ -62,7 +62,7 @@ dimit/
 ## 3. Display engine — the core
 
 ### 3.1 Enumerate displays
-`CGGetActiveDisplayList` → for each `CGDirectDisplayID` build `DisplayInfo { id, uuid (CGDisplayCreateUUIDFromDisplayID), name (from NSScreen.localizedName), isBuiltin (CGDisplayIsBuiltin), isAppleDisplay (vendor 0x610 via IOKit/`CGDisplayVendorNumber`), supportsDDC }`. Register `CGDisplayRegisterReconfigurationCallback` to re-enumerate and **re-apply** on any change (plug/unplug, sleep/wake, resolution change). Also observe `NSWorkspace.didWakeNotification` and `screensDidWakeNotification` and re-apply after a 1.0 s delay (WindowServer resets gamma on wake).
+`CGGetActiveDisplayList` → for each `CGDirectDisplayID` build `DisplayInfo { id, uuid (CGDisplayCreateUUIDFromDisplayID), name (from NSScreen.localizedName), isBuiltin (CGDisplayIsBuiltin), isAppleDisplay (vendor 0x610 via IOKit/`CGDisplayVendorNumber`), supportsDDC }`. Register `CGDisplayRegisterReconfigurationCallback` to re-enumerate and **re-apply** on any change (plug/unplug, sleep/wake, resolution change). Also observe `NSWorkspace.didWakeNotification` and `screensDidWakeNotification` and re-apply after 1, 3, and 8 s (WindowServer may reset gamma after the first wake re-apply).
 
 ### 3.2 Warmth → RGB multipliers (`WarmthCurve.swift`)
 - Input: Kelvin `k ∈ [0, 6500]`. Output: `(r, g, b) ∈ [0,1]³`, with `(1,1,1)` at 6500K.

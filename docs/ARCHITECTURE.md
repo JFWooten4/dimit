@@ -67,7 +67,7 @@ func render(_ s: AppState, _ displays: [DisplayInfo]) -> [DisplayCommand]
 | Event | Source | Action |
 |---|---|---|
 | Display added/removed/resolution change | `CGDisplayRegisterReconfigurationCallback` (flags contain `.beginConfiguration` → wait for the end flag) | re-enumerate, drop cached baselines for gone displays, read baselines for new ones, re-apply after 300 ms debounce |
-| Wake from sleep | `NSWorkspace.didWakeNotification`, `screensDidWakeNotification` | re-apply after 1.0 s; PWM re-pin |
+| Wake from sleep | `NSWorkspace.didWakeNotification`, `screensDidWakeNotification` | re-apply after 1, 3, and 8 s to cover late WindowServer gamma resets; each pass uses the current ON/OFF state and leaves gamma untouched while OFF; PWM re-pin |
 | App quit | `applicationWillTerminate` | restore gamma, close overlays, restore hardware brightness if pinned |
 | SIGTERM / SIGINT | signal handlers installed at launch | `CGDisplayRestoreColorSyncSettings()` then exit |
 | Crash (SIGSEGV etc.) | not handled | WindowServer keeps the last table; onboarding and Settings have a "Restore colors" button, and the app restores on next launch before doing anything else |

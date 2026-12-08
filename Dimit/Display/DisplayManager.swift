@@ -23,7 +23,7 @@ final class DisplayManager: ObservableObject, DisplayProviding {
     @Published private(set) var displays: [DisplayInfo] = []
 
     private var reconfigureWorkItem: DispatchWorkItem?
-    private var wakeReapplyWorkItem: DispatchWorkItem?
+    private var wakeReapplyWorkItems: [DispatchWorkItem] = []
     private var wakeObservers: [NSObjectProtocol] = []
 
     /// Last-known-good UUID per `CGDirectDisplayID`, session-scoped. Code
@@ -68,6 +68,7 @@ final class DisplayManager: ObservableObject, DisplayProviding {
         // construct/discard a DisplayManager.
         let center = NSWorkspace.shared.notificationCenter
         for token in wakeObservers { center.removeObserver(token) }
+        for item in wakeReapplyWorkItems { item.cancel() }
     }
 
     // MARK: - Reconfiguration (called from the C callback below)
@@ -115,14 +116,17 @@ final class DisplayManager: ObservableObject, DisplayProviding {
     }
 
     private func scheduleWakeReapply() {
-        wakeReapplyWorkItem?.cancel()
-        // ARCHITECTURE.md §2.2: "re-apply after 1.0 s." WindowServer needs
-        // a moment after a wake notification before display state is
-        // actually settled; re-enumerating immediately risks reading
-        // transiently wrong values.
-        let item = DispatchWorkItem { [weak self] in self?.refresh() }
-        wakeReapplyWorkItem = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: item)
+        for item in wakeReapplyWorkItems { item.cancel() }
+        wakeReapplyWorkItems.removeAll()
+        // WindowServer can reset gamma after the first wake notification and
+        // even after our initial re-apply. Each refresh republishes the
+        // display list, forcing DisplayCoordinator to restore/re-apply using
+        // the *current* isOn state. Bound the retries to avoid idle work.
+        for delay in [1.0, 3.0, 8.0] {
+            let item = DispatchWorkItem { [weak self] in self?.refresh() }
+            wakeReapplyWorkItems.append(item)
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
+        }
     }
 
     // MARK: - Enumeration
