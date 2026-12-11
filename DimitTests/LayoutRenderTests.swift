@@ -13,6 +13,7 @@ import XCTest
 @MainActor
 final class LayoutRenderTests: XCTestCase {
     private let locales = ["en", "uz", "ru"]
+    private let appearances: [NSAppearance.Name] = [.aqua, .darkAqua]
 
     func test_popover_fitsIn320ptWidth_inEveryLanguage() {
         for locale in locales {
@@ -139,12 +140,221 @@ final class LayoutRenderTests: XCTestCase {
 
     func test_onboarding_fitsItsFixedFrame_inEveryLanguage() {
         for locale in locales {
-            let state = freshState(locale: locale)
-            let view = OnboardingView(appState: state, restoreColours: {}, finish: {})
-            let size = render(view, name: "onboarding-\(locale)")
-            XCTAssertEqual(size.width, 460, accuracy: 0.5, "\(locale)")
-            XCTAssertEqual(size.height, 360, accuracy: 0.5, "\(locale)")
+            for step in 0..<3 {
+                for appearance in appearances {
+                    let state = freshState(locale: locale)
+                    let view = OnboardingView(
+                        appState: state, restoreColours: {}, finish: {}, initialStep: step
+                    )
+                    .environment(\.colorScheme, appearance == .darkAqua ? .dark : .light)
+                    let name = "onboarding-\(step)-\(locale)-\(appearance.rawValue)"
+                    let size = render(view, name: name, appearance: appearance)
+                    XCTAssertEqual(size.width, 460, accuracy: 0.5, name)
+                    XCTAssertEqual(size.height, 360, accuracy: 0.5, name)
+                    // The fixed frame alone cannot detect a blank or clipped page.
+                    let idealView = OnboardingView(
+                        appState: state, restoreColours: {}, finish: {}, initialStep: step,
+                        windowHeight: nil
+                    )
+                    .environment(\.colorScheme, appearance == .darkAqua ? .dark : .light)
+                    .fixedSize(horizontal: false, vertical: true)
+                    let idealSize = render(idealView, name: "\(name)-ideal", appearance: appearance)
+                    XCTAssertGreaterThan(idealSize.height, 0, name)
+                    XCTAssertLessThanOrEqual(idealSize.height, 360, "\(name): content exceeds window height")
+                }
+            }
         }
+    }
+
+    func test_loginRelativeSchedulesRenderInEveryLanguage() {
+        for locale in locales {
+            for mode in [ScheduleMode.fixedTimes, .bellCurve] {
+                for invalid in [false, true] {
+                    let state = freshState(locale: locale)
+                    state.scheduleConfig.mode = mode
+                    state.scheduleConfig.timeBasis = .login
+                    state.scheduleConfig.loginPeakMinutes = 360
+                    state.scheduleConfig.loginEveningMinutes = 660
+                    state.scheduleConfig.loginBedMinutes = invalid ? 15 : 930
+                    let name = "schedule-login-\(mode.rawValue)-\(locale)-invalid-\(invalid)"
+                    let view = ScheduleSettingsTab(appState: state)
+                        .environment(\.locale, state.effectiveLocale)
+                        .frame(width: 520)
+                    let size = render(view, name: name)
+                    XCTAssertEqual(size.width, 520, accuracy: 0.5, name)
+                    XCTAssertGreaterThan(size.height, 0, name)
+                    // Login help and validation messages can require scrolling;
+                    // the grouped Form must still have a finite, usable layout.
+                    XCTAssertTrue(size.height.isFinite, name)
+                    XCTAssertLessThan(size.height, 900, name)
+                }
+            }
+        }
+    }
+
+    func test_advancedTabFitsInEveryLanguageAndAppearance() {
+        for locale in locales {
+            for appearance in appearances {
+                let state = freshState(locale: locale)
+                let view = AdvancedSettingsTab(
+                    appState: state, displayManager: DisplayManager(),
+                    pwmSafeCoordinator: PWMSafeCoordinator(backends: []), restoreColours: {}
+                )
+                .environment(\.locale, state.effectiveLocale)
+                .environment(\.colorScheme, appearance == .darkAqua ? .dark : .light)
+                .frame(width: 520)
+                let name = "advanced-\(locale)-\(appearance.rawValue)"
+                let size = render(view, name: name, appearance: appearance)
+                XCTAssertEqual(size.width, 520, accuracy: 0.5, name)
+                XCTAssertGreaterThan(size.height, 0, name)
+                XCTAssertLessThan(size.height, 420, name)
+            }
+        }
+    }
+
+    // Use the native accessibility hierarchy, not just the neighboring
+    // visible Text labels: an unlabelled slider must fail this check.
+    func test_popoverControlsExposeLocalizedAccessibilityNames() {
+        let expected: [String: [String]] = [
+            "en": ["Warmth", "Brightness", "Settings"],
+            "ru": ["Теплота", "Яркость", "Настройки"],
+            "uz": ["Iliqlik", "Yorqinlik", "Sozlamalar"],
+        ]
+        for locale in locales {
+            let labels = expected[locale]!
+            let view = popover(locale: locale, osMajorVersion: 26)
+            withAccessibilityTree(view) { nodes in
+                let sliders = nodes.filter { accessibilityRole($0) == NSAccessibility.Role.slider.rawValue }
+                XCTAssertEqual(sliders.count, 2, "\(locale): both sliders must be discoverable")
+                for label in labels.prefix(2) {
+                    XCTAssertTrue(sliders.contains { hasName($0, label) },
+                                  "\(locale): missing accessible slider \(label)")
+                }
+                XCTAssertTrue(nodes.contains {
+                    accessibilityRole($0) == NSAccessibility.Role.button.rawValue && hasName($0, labels[2])
+                }, "\(locale): gear button must have a localized accessible name")
+            }
+        }
+    }
+
+    func test_menuBarIconPreservesLocalizedAccessibilityDescription() {
+        let expected: [String: [String]] = [
+            "en": ["OFF", "ON"],
+            "ru": ["ВЫКЛ", "ВКЛ"],
+            "uz": ["O'CHIRISH", "YOQISH"],
+        ]
+        for locale in locales {
+            let state = freshState(locale: locale)
+            for isOn in [false, true] {
+                state.isOn = isOn
+                let description = state.localized(isOn ? "main.on" : "main.off")
+                XCTAssertEqual(description, expected[locale]![isOn ? 1 : 0], locale)
+                for pinned in [false, true] {
+                    let image = MenuBarIcon.image(isOn: isOn, pwmPinned: pinned,
+                                                  accessibilityDescription: description)
+                    XCTAssertNotNil(image, locale)
+                    XCTAssertEqual(image?.accessibilityDescription, description, "\(locale), pinned=\(pinned)")
+                }
+            }
+        }
+    }
+
+    // SwiftUI can vend Objective-C accessibility proxies that implement
+    // AppKit's accessibility selectors without declaring NSAccessibilityProtocol.
+    // Do not discard those objects before inspecting their roles or children.
+    private func accessibilityValue(
+        _ node: NSObject, selector: String, attribute: String
+    ) -> Any? {
+        let method = NSSelectorFromString(selector)
+        if node.responds(to: method),
+           let value = node.perform(method)?.takeUnretainedValue() {
+            return value
+        }
+        // AppKit also supports the older attribute-based accessibility API.
+        let legacyMethod = NSSelectorFromString("accessibilityAttributeValue:")
+        guard node.responds(to: legacyMethod) else { return nil }
+        return node.perform(legacyMethod, with: attribute as NSString)?.takeUnretainedValue()
+    }
+
+    private func accessibilityRole(_ node: NSObject) -> String? {
+        accessibilityValue(node, selector: "accessibilityRole", attribute: "AXRole") as? String
+    }
+
+    private func hasName(_ node: NSObject, _ name: String) -> Bool {
+        accessibilityValue(node, selector: "accessibilityLabel", attribute: "AXDescription") as? String == name
+            || accessibilityValue(node, selector: "accessibilityTitle", attribute: "AXTitle") as? String == name
+    }
+
+    private func withAccessibilityTree<V: View>(
+        _ view: V, inspect: ([NSObject]) -> Void
+    ) {
+        let hosting = NSHostingView(rootView: view)
+        let size = hosting.fittingSize
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: size),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        hosting.frame = CGRect(origin: .zero, size: size)
+        // Real, visible AppKit window: the menu-bar agent need not already
+        // be active when its hosted tests start on a CI runner.
+        window.center()
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        defer {
+            window.orderOut(nil)
+            window.close()
+        }
+        hosting.layoutSubtreeIfNeeded()
+        window.displayIfNeeded()
+
+        func collectNodes() -> [NSObject] {
+            var nodes: [NSObject] = []
+            var visited = Set<ObjectIdentifier>()
+            func visit(_ object: Any) {
+                guard let node = object as? NSObject,
+                      visited.insert(ObjectIdentifier(node)).inserted else { return }
+                nodes.append(node)
+                let children = accessibilityValue(
+                    node, selector: "accessibilityChildren", attribute: "AXChildren"
+                ) as? [Any] ?? []
+                for child in children {
+                    visit(child)
+                }
+                let navigationChildren = accessibilityValue(
+                    node, selector: "accessibilityChildrenInNavigationOrder",
+                    attribute: "AXChildrenInNavigationOrder"
+                ) as? [Any] ?? []
+                for child in navigationChildren {
+                    visit(child)
+                }
+                // The hosting view and its AppKit descendants may be
+                // ignored containers rather than accessibility elements.
+                if let view = node as? NSView {
+                    for subview in view.subviews {
+                        visit(subview)
+                    }
+                }
+                for child in NSAccessibility.unignoredChildren(from: children) {
+                    visit(child)
+                }
+            }
+            visit(window)
+            visit(hosting)
+            for child in NSAccessibility.unignoredChildren(from: [hosting]) {
+                visit(child)
+            }
+            return nodes
+        }
+
+        let deadline = Date().addingTimeInterval(3)
+        var nodes = collectNodes()
+        while nodes.filter({ accessibilityRole($0) == NSAccessibility.Role.slider.rawValue }).count < 2,
+              Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            hosting.layoutSubtreeIfNeeded()
+            nodes = collectNodes()
+        }
+        inspect(nodes)
     }
 
     // The ON/OFF button is the one control in this app whose label colour
@@ -167,12 +377,14 @@ final class LayoutRenderTests: XCTestCase {
     // them: reverting the fix measures 3.48:1 in light mode and 13.11:1 in
     // dark. A single-appearance test would have called the broken build fine.
     func test_onOffButton_labelIsReadableAgainstItsOwnFill_inBothAppearances() {
-        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
-            let contrast = onOffButtonContrast(isOn: false, appearance: appearance)
-            XCTAssertGreaterThan(
-                contrast, 4.5,
-                "\(appearance.rawValue): the OFF label must be plainly readable — measured \(String(format: "%.2f", contrast)):1"
-            )
+        for locale in locales {
+            for appearance in appearances {
+                let contrast = onOffButtonContrast(isOn: false, appearance: appearance, locale: locale)
+                XCTAssertGreaterThan(
+                    contrast, 4.5,
+                    "\(locale)/\(appearance.rawValue): the OFF label must be plainly readable — measured \(String(format: "%.2f", contrast)):1"
+                )
+            }
         }
     }
 
@@ -188,12 +400,14 @@ final class LayoutRenderTests: XCTestCase {
     // further would mean darkening the specified brand colours — a design
     // decision to take with the owner, not a silent edit.
     func test_onOffButton_onStateClearsTheLargeTextBar() {
-        for appearance in [NSAppearance.Name.aqua, .darkAqua] {
-            let contrast = onOffButtonContrast(isOn: true, appearance: appearance)
-            XCTAssertGreaterThan(
-                contrast, 3.0,
-                "\(appearance.rawValue): white on the warm gradient measured \(String(format: "%.2f", contrast)):1 — below WCAG's 3:1 large-text bar"
-            )
+        for locale in locales {
+            for appearance in appearances {
+                let contrast = onOffButtonContrast(isOn: true, appearance: appearance, locale: locale)
+                XCTAssertGreaterThan(
+                    contrast, 3.0,
+                    "\(locale)/\(appearance.rawValue): white on the warm gradient measured \(String(format: "%.2f", contrast)):1 — below WCAG's 3:1 large-text bar"
+                )
+            }
         }
     }
 
@@ -258,7 +472,7 @@ final class LayoutRenderTests: XCTestCase {
     /// question the owner actually asked ("i can't see the letters"). With
     /// the uncropped version, reverting the fix still "passed" the OFF
     /// assertion — the crop is what makes this test mean anything.
-    private func onOffButtonContrast(isOn: Bool, appearance name: NSAppearance.Name) -> Double {
+    private func onOffButtonContrast(isOn: Bool, appearance name: NSAppearance.Name, locale: String) -> Double {
         let appearance = NSAppearance(named: name)!
         let view = ZapButton(isOn: isOn, toggle: {})
             .frame(width: 320)
@@ -268,6 +482,7 @@ final class LayoutRenderTests: XCTestCase {
             // maths on transparent pixels is meaningless.
             .background(Color(nsColor: .windowBackgroundColor))
             .environment(\.colorScheme, name == .darkAqua ? .dark : .light)
+            .environment(\.locale, Locale(identifier: locale))
 
         let hosting = NSHostingView(rootView: view)
         hosting.appearance = appearance
@@ -326,8 +541,9 @@ final class LayoutRenderTests: XCTestCase {
 
     /// Returns the hosted view's fitting size; writes a PNG when asked.
     @discardableResult
-    private func render<V: View>(_ view: V, name: String) -> CGSize {
+    private func render<V: View>(_ view: V, name: String, appearance: NSAppearance.Name = .aqua) -> CGSize {
         let hosting = NSHostingView(rootView: view)
+        hosting.appearance = NSAppearance(named: appearance)
         let size = hosting.fittingSize
         hosting.frame = CGRect(origin: .zero, size: size)
         hosting.layoutSubtreeIfNeeded()
